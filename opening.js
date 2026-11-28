@@ -67,6 +67,7 @@
   for (const job of jobs) {
     job.header = header.contains(job.element);
     job.node = job.element.closest('.process-node');
+    job.typewriter = job.element.hasAttribute('data-signature-typewriter');
     job.parent = byElement.get(job.element.parentElement?.closest('[data-build="panel"], [data-build="copy"]'));
   }
 
@@ -348,6 +349,7 @@
     actor.work = job.kind === 'text'
       ? clamp(job.text.glyphs.length * (node ? 9 : 14), node ? 145 : 206, node ? 540 : 1240)
       : ['image', 'poster'].includes(job.kind) ? 500 : 343;
+    if (job.typewriter) actor.work = clamp(job.text.glyphs.length * 55, 1200, 2700);
     actor.time = 0;
     tool(actor, 'approach');
   }
@@ -389,10 +391,13 @@
       const x = job.rect.left + (glyph?.x ?? job.text.rows[0].left);
       const y = job.rect.top + (glyph?.y ?? job.text.rows[0].top);
       const height = glyph?.height ?? job.text.rows[0].bottom - job.text.rows[0].top;
-      ink.fillStyle = color;
-      ink.globalAlpha = .95;
-      ink.fillRect(x + 1, y, 1.6, height);
-      if (progress >= 1) complete(job, true);
+      const caretAge = Math.max(0, elapsed - outline - work);
+      if (!job.typewriter || caretAge % 440 < 260) {
+        ink.fillStyle = job.typewriter ? '#a5effa' : color;
+        ink.globalAlpha = .95;
+        ink.fillRect(x + 1, y, 1.6, height);
+      }
+      if (progress >= 1 && (!job.typewriter || caretAge >= 660)) complete(job, true);
       return { x: x + 1, y: y + height / 2 };
     }
     tool(actor, 'placing');
