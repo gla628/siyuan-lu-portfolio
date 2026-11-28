@@ -13,6 +13,7 @@
   const levels = waveform && waveform.bands === bars.length ? atob(waveform.data) : '';
 
   const preferenceKey = 'siyuan-portfolio-sound';
+  const mediaTransitionDelay = 175;
   const effects = new Map([...document.querySelectorAll('audio[data-sound-cue]')].map(audio => [audio.dataset.soundCue, audio]));
   const gains = { assemble: .11, branch: .12, choose: .15 };
   const spacing = { assemble: 850, branch: 460, choose: 190 };
@@ -22,9 +23,12 @@
   let usedVideoControl = false;
   let present = true;
   let playing = false;
+  // performance.now() is measured from this navigation's time origin.
+  let initialPlayAt = 1300;
+  let playbackPointer;
   let waveFrame = 0;
   let request;
-  let resumeTimer;
+  let playTimer;
   let resumeAt = 0;
   let currentCue;
 
@@ -76,13 +80,16 @@
 
   function paintSwitch() {
     const state = !enabled ? 'off' : needsGesture ? 'blocked' : 'on';
-    const mode = !video.paused && !video.ended ? 'video' : state !== 'on' ? state : playing ? 'playing' : 'paused';
-    const labels = { video: '作品原声', off: '声音已关', blocked: '开启声音', playing: '播放中', paused: '暂缓播放' };
+    const musicMode = playing ? 'playing' : initialPlayAt ? 'scheduled' : 'paused';
+    const mode = !video.paused && !video.ended ? 'video' : state !== 'on' ? state : musicMode;
+    const labels = { video: '作品原声', off: '声音已关', blocked: '开启声音', playing: '播放中', paused: '暂缓播放', scheduled: '即将播放' };
     if (toggle.dataset.soundState !== state || toggle.dataset.soundMode !== mode) {
+      const pressed = state === 'on' && mode !== 'scheduled';
+      const action = mode === 'scheduled' ? '立即播放网页声音' : pressed ? '关闭网页声音' : '开启网页声音';
       toggle.dataset.soundState = state;
       toggle.dataset.soundMode = mode;
-      toggle.setAttribute('aria-pressed', String(state === 'on'));
-      toggle.setAttribute('aria-label', `网页声音，${labels[mode]}。${state === 'on' ? '关闭网页声音' : '开启网页声音'}`);
+      toggle.setAttribute('aria-pressed', String(pressed));
+      toggle.setAttribute('aria-label', `网页声音，${labels[mode]}。${action}`);
     }
     const time = music.currentTime;
     const fraction = Number.isFinite(music.duration) && music.duration > 0 ? Math.min(1, time / music.duration) : 0;
@@ -93,7 +100,7 @@
   }
 
   function silence() {
-    clearTimeout(resumeTimer);
+    clearTimeout(playTimer);
     request = undefined;
     if (!music.paused) music.pause();
     playing = false;
@@ -103,16 +110,21 @@
   }
 
   function syncMusic() {
-    clearTimeout(resumeTimer);
+    clearTimeout(playTimer);
     if (!mayPlay()) {
       silence();
       return;
     }
     if (needsGesture || request || !music.paused) return;
-    const delay = resumeAt - performance.now();
+    if (initialPlayAt && playbackPointer !== undefined) return;
+    const delay = Math.max(initialPlayAt, resumeAt) - performance.now();
     if (delay > 0) {
-      resumeTimer = setTimeout(syncMusic, delay);
+      playTimer = setTimeout(syncMusic, delay);
       return;
+    }
+    if (initialPlayAt) {
+      initialPlayAt = 0;
+      paintSwitch();
     }
     const attempt = music.play();
     request = attempt;
@@ -136,7 +148,7 @@
       paintSwitch();
     }
     // Give successive pause and source-change events a single opportunity to resume.
-    resumeAt = performance.now() + 175;
+    resumeAt = performance.now() + mediaTransitionDelay;
     paintSwitch();
     syncMusic();
   }
@@ -156,18 +168,40 @@
     effect.play().catch(() => {});
   }
 
+  function isFilmControl(event) {
+    return event.composedPath().includes(video) || event.target.closest?.('[data-mobile-film-play], [data-film-original]');
+  }
+
+  function holdInitialPlayback(event) {
+    if (initialPlayAt && enabled && event.isTrusted && event.isPrimary && event.button === 0 &&
+      (toggle.contains(event.target) || isFilmControl(event))) {
+      playbackPointer = event.pointerId;
+    }
+  }
+
+  function releaseInitialPlayback(event) {
+    if (event.pointerId !== playbackPointer) return;
+    playbackPointer = undefined;
+    // Let the control's click or native film play event run first.
+    if (!initialPlayAt) return;
+    resumeAt = performance.now() + mediaTransitionDelay;
+    syncMusic();
+  }
+
   function activate(event) {
     if (!event.isTrusted || !enabled || toggle.contains(event.target)) return;
     if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
     if (event.type === 'keydown' && (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
       ['Escape', 'Alt', 'Control', 'Meta', 'Shift'].includes(event.key))) return;
     // The first gesture on a film belongs to its player. Music gets its turn on pause or end.
-    if (event.composedPath().includes(video) || event.target.closest?.('[data-mobile-film-play], [data-film-original]')) {
+    if (isFilmControl(event)) {
       usedVideoControl = true;
       return;
     }
     if (event.type !== 'click' && navigator.userActivation?.isActive === false) return;
-    if (needsGesture) {
+    if (initialPlayAt || needsGesture) {
+      initialPlayAt = 0;
+      resumeAt = 0;
       needsGesture = false;
       paintSwitch();
     }
@@ -175,7 +209,9 @@
   }
 
   toggle.addEventListener('click', () => {
-    enabled = !enabled || needsGesture;
+    enabled = !enabled || needsGesture || Boolean(initialPlayAt);
+    if (initialPlayAt || needsGesture) resumeAt = 0;
+    initialPlayAt = 0;
     needsGesture = false;
     try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
     catch { /* The switch still applies for this document. */ }
@@ -184,10 +220,16 @@
   });
   document.addEventListener('click', activate, true);
   document.addEventListener('keydown', activate, true);
+  document.addEventListener('pointerdown', holdInitialPlayback, true);
+  document.addEventListener('pointerup', releaseInitialPlayback, true);
+  document.addEventListener('pointercancel', releaseInitialPlayback, true);
   document.addEventListener('pointerup', activate, true);
   document.addEventListener('touchend', activate, { capture: true, passive: true });
   document.addEventListener('portfolio-cue', event => playCue(event.detail));
-  for (const type of ['play', 'playing']) video.addEventListener(type, silence);
+  for (const type of ['play', 'playing']) video.addEventListener(type, () => {
+    initialPlayAt = 0;
+    silence();
+  });
   for (const type of ['pause', 'ended', 'emptied']) video.addEventListener(type, releaseVideo);
   music.addEventListener('play', () => { if (!mayPlay()) silence(); });
   music.addEventListener('playing', () => { playing = mayPlay(); paintSwitch(); });
@@ -201,9 +243,13 @@
   for (const audio of effects.values()) {
     audio.addEventListener('play', () => { if (!mayPlay() || music.paused) audio.pause(); });
   }
-  document.addEventListener('visibilitychange', syncMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) playbackPointer = undefined;
+    syncMusic();
+  });
   window.addEventListener('pagehide', () => {
     present = false;
+    playbackPointer = undefined;
     silence();
   });
   window.addEventListener('pageshow', () => {
