@@ -1,0 +1,325 @@
+'use strict';
+
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+
+const homeCometCycle = 7480;
+// Delay and duration in milliseconds, then start position and travel in viewport fractions.
+// Alternate broad sweeps with short routes in the gutters beside the chapter content.
+const homeCometRoutes = [
+  [170, 490, .90, .15, -.36, .29],
+  [890, 455, 1.006, .37, -.077, .092],
+  [1650, 515, .65, .36, -.40, .27],
+  [2390, 440, .075, .16, -.087, .095],
+  [3170, 465, .94, .57, -.36, .25],
+  [3860, 520, 1.006, .69, -.078, .098],
+  [4700, 475, .55, .57, -.41, .27],
+  [5410, 500, .080, .62, -.087, .11],
+  [6190, 450, .78, .18, -.37, .20],
+  [6900, 490, 1.007, .18, -.079, .093]
+];
+
+for (const field of document.querySelectorAll('[data-ambient]')) {
+  const canvas = field.querySelector('[data-sky]');
+  const context = canvas.getContext('2d');
+  const continuousSky = field.classList.contains('home-field');
+  const colors = field.dataset.ambient === 'teal'
+    ? ['172,247,226', '146,190,255', '255,219,178']
+    : ['209,187,255', '169,204,255', '255,215,180'];
+  let size;
+  let visible = !('IntersectionObserver' in window);
+  let frame = 0;
+  let lastDraw = -Infinity;
+  let clock = 0;
+  let lastTick = null;
+  const pointer = { x: 0, y: 0, inside: false, strength: 0, pulse: -1000 };
+
+  function locate(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+  }
+
+  function wake() {
+    if (!frame && visible && !document.hidden && !motionPreference.matches) {
+      lastTick = null;
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  field.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || motionPreference.matches) return;
+    locate(event);
+    pointer.inside = true;
+    wake();
+  }, { passive: true });
+  field.addEventListener('pointerdown', event => {
+    if (motionPreference.matches) return;
+    locate(event);
+    pointer.pulse = clock;
+    wake();
+  }, { passive: true });
+  field.addEventListener('pointerleave', () => { pointer.inside = false; });
+  field.addEventListener('pointercancel', () => { pointer.inside = false; });
+
+  function fraction(index) {
+    const value = Math.sin(index * 128.37 + 26.7) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  const stars = Array.from({ length: 150 }, (_, index) => ({
+    x: fraction(index * 7 + 1),
+    y: fraction(index * 7 + 2),
+    radius: .42 + fraction(index * 7 + 3) * 1.33,
+    depth: fraction(index * 7 + 4),
+    phase: fraction(index * 7 + 5) * Math.PI * 2,
+    color: colors[index % colors.length],
+    sparkle: index % 12 === 0
+  }));
+
+  function trail(x, y, tx, ty, fade, tint, head) {
+    const ray = context.createLinearGradient(tx, ty, x, y);
+    ray.addColorStop(0, 'transparent');
+    ray.addColorStop(.45, 'rgba(' + tint + ',.35)');
+    ray.addColorStop(1, 'rgb(' + head + ')');
+
+    context.save();
+    context.globalAlpha = fade;
+    context.strokeStyle = ray;
+    context.lineWidth = 1.7;
+    context.beginPath();
+    context.moveTo(tx, ty);
+    context.lineTo(x, y);
+    context.stroke();
+    context.fillStyle = 'rgb(' + head + ')';
+    context.shadowColor = 'rgb(' + tint + ')';
+    context.shadowBlur = 13;
+    context.beginPath();
+    context.arc(x, y, 2.2, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  function comet(stage, fromX, fromY, dx, dy) {
+    if (stage < 0 || stage > 1) return;
+
+    const { width, height } = size;
+    const sweep = stage * stage * (3 - 2 * stage);
+    const x = (fromX + sweep * dx) * width;
+    const y = (fromY + sweep * dy) * height;
+    trail(x, y, x - dx * width * .24, y - dy * height * .24, Math.sin(stage * Math.PI), colors[0], '255,240,217');
+  }
+
+  function skyGlow(elapsed) {
+    const { width, height } = size;
+    const x = width * (.5 + .32 * Math.sin(elapsed * .37));
+    const y = height * (.55 + .28 * Math.cos(elapsed * .44));
+    const radius = Math.max(width * .54, height * .64);
+    const glow = context.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, 'rgba(92,115,221,.25)');
+    glow.addColorStop(.5, 'rgba(66,158,207,.10)');
+    glow.addColorStop(1, 'transparent');
+    context.fillStyle = glow;
+    context.fillRect(0, 0, width, height);
+  }
+
+  function orbitPoint(progress, right) {
+    const { width, height } = size;
+    const margin = Math.min(112, width * .055);
+    const inset = margin * (.19 + .78 * Math.sin(Math.PI * progress));
+    const y = height * (.09 + .86 * progress);
+    return { x: right ? width - inset : inset, y: right ? height - y : y };
+  }
+
+  function orbitalStreak(time, right) {
+    const phase = (time / 4750 + (right ? .55 : .06)) % 1;
+    const fade = Math.min(1, phase * 9, (1 - phase) * 9);
+    const head = orbitPoint(phase, right);
+    const tail = orbitPoint(Math.max(0, phase - .095), right);
+    const tint = right ? '114,239,220' : '196,169,255';
+    trail(head.x, head.y, tail.x, tail.y, fade * .78, tint, '224,242,255');
+  }
+
+  function draw(time) {
+    if (!context || !size || !size.width || !size.height) return;
+    const { width, height, scale } = size;
+    const elapsed = time / 1000;
+    const count = width < 580 ? 108 : stars.length;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, width, height);
+    if (continuousSky) skyGlow(elapsed);
+    const range = Math.min(155, width * .24);
+    const pulse = (time - pointer.pulse) / 780;
+    const near = [];
+    if (pointer.strength > .025) {
+      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, range);
+      glow.addColorStop(0, 'rgba(155,215,255,' + .17 * pointer.strength + ')');
+      glow.addColorStop(.54, 'rgba(134,133,255,' + .085 * pointer.strength + ')');
+      glow.addColorStop(1, 'transparent');
+      context.fillStyle = glow;
+      context.fillRect(pointer.x - range, pointer.y - range, range * 2, range * 2);
+    }
+
+    for (let index = 0; index < count; index++) {
+      const star = stars[index];
+      const x = (star.x * width + time * .008 * star.depth) % width;
+      const y = (star.y * height + time * .004 * star.depth) % height;
+      if (pointer.strength > .025) {
+        const distance = Math.hypot(x - pointer.x, y - pointer.y);
+        if (distance < range) near.push({ x, y, distance });
+      }
+      const aura = .5 + .5 * Math.sin(elapsed * (1.3 + star.depth) + star.phase);
+      const alpha = .17 + .45 * aura + (continuousSky ? .075 : 0);
+      context.fillStyle = 'rgba(' + star.color + ',' + alpha + ')';
+      context.beginPath();
+      context.arc(x, y, star.radius * (.72 + aura * .28), 0, Math.PI * 2);
+      context.fill();
+
+      if (star.sparkle && aura > .44) {
+        const reach = star.radius * (1.8 + aura);
+        context.strokeStyle = 'rgba(' + star.color + ',' + (alpha * .72) + ')';
+        context.lineWidth = .72;
+        context.beginPath();
+        context.moveTo(x - reach, y);
+        context.lineTo(x + reach, y);
+        context.moveTo(x, y - reach);
+        context.lineTo(x, y + reach);
+        context.stroke();
+      }
+    }
+    near.sort((a, b) => a.distance - b.distance);
+    const linked = near.slice(0, 6);
+    linked.forEach((star, index) => {
+      const strength = (1 - star.distance / range) * pointer.strength;
+      const previous = linked[index - 1];
+      context.strokeStyle = 'rgba(176,214,255,' + (.12 + .6 * strength) * pointer.strength + ')';
+      context.lineWidth = .9;
+      context.beginPath();
+      context.moveTo(pointer.x, pointer.y);
+      context.lineTo(star.x, star.y);
+      if (previous && Math.hypot(previous.x - star.x, previous.y - star.y) < range * .69) {
+        context.lineTo(previous.x, previous.y);
+      }
+      context.stroke();
+      context.fillStyle = 'rgba(217,244,255,' + strength + ')';
+      context.beginPath();
+      context.arc(star.x, star.y, 1.2 + strength * 1.4, 0, Math.PI * 2);
+      context.fill();
+    });
+    if (pulse >= 0 && pulse < 1 && !motionPreference.matches) {
+      context.strokeStyle = 'rgba(206,230,255,' + .58 * (1 - pulse) ** 2 + ')';
+      context.lineWidth = 1.3;
+      context.beginPath();
+      context.arc(pointer.x, pointer.y, 5 + pulse * 59, 0, Math.PI * 2);
+      context.stroke();
+    }
+    if (time > 0) {
+      if (continuousSky) {
+        const phase = time % homeCometCycle;
+        for (const [delay, duration, fromX, fromY, dx, dy] of homeCometRoutes) {
+          comet((phase - delay) / duration, fromX, fromY, dx, dy);
+        }
+        orbitalStreak(time, false);
+        orbitalStreak(time, true);
+      } else {
+        comet(((time - 620) % 7500) / 1140, .52, .025, -.34, .22);
+        comet(((time - 2380) % 7500) / 1140, .98, .045, -.25, .3);
+      }
+    }
+  }
+
+  function fit() {
+    const scale = Math.min(devicePixelRatio || 1, 1.6);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    size = { width, height, scale };
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    draw(motionPreference.matches ? 0 : clock);
+  }
+
+  function animate(timestamp) {
+    frame = 0;
+    if (!visible || document.hidden || motionPreference.matches) return;
+    if (lastTick !== null) clock += Math.min(timestamp - lastTick, 80);
+    lastTick = timestamp;
+    if (timestamp - lastDraw >= 32) {
+      lastDraw = timestamp;
+      pointer.strength += ((pointer.inside ? 1 : 0) - pointer.strength) * .32;
+      draw(clock);
+    }
+    if (continuousSky || clock < 5000 || pointer.inside || pointer.strength > .025 || clock - pointer.pulse < 790) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    const enabled = !document.hidden && !motionPreference.matches;
+    lastTick = null;
+    if (enabled && visible) frame = requestAnimationFrame(animate);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(field);
+  }
+  motionPreference.addEventListener('change', () => {
+    pointer.strength = 0;
+    pointer.inside = false;
+    fit();
+    sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+
+  new ResizeObserver(fit).observe(canvas);
+  fit();
+  sync();
+}
+
+if ('IntersectionObserver' in window) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (!motionPreference.matches) entry.target.classList.add('has-entered');
+      reveal.unobserve(entry.target);
+    }
+  }, { threshold: .11 });
+
+  document.querySelectorAll('[data-reveal]').forEach(section => reveal.observe(section));
+}
+
+for (const tile of document.querySelectorAll('.project-card, .capability')) {
+  const panel = tile.querySelector('[data-spotlight]');
+  function light(event) {
+    const bounds = tile.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    tile.toggleAttribute('data-lit', true);
+    tile.style.setProperty('--light-x', (x * 100).toFixed(1) + '%');
+    tile.style.setProperty('--light-y', (y * 100).toFixed(1) + '%');
+    if (!panel || motionPreference.matches) return;
+    const frame = panel.getBoundingClientRect();
+    const spotX = Math.min(1, Math.max(0, (event.clientX - frame.left) / frame.width));
+    const spotY = Math.min(1, Math.max(0, (event.clientY - frame.top) / frame.height));
+    panel.style.setProperty('--spot-x', spotX * 100 + '%');
+    panel.style.setProperty('--spot-y', spotY * 100 + '%');
+    panel.style.setProperty('--tilt-x', ((.5 - y) * 14).toFixed(1) + 'deg');
+    panel.style.setProperty('--tilt-y', ((x - .5) * 14).toFixed(1) + 'deg');
+  }
+  function reset() {
+    tile.removeAttribute('data-lit');
+    if (panel) {
+      panel.style.removeProperty('--tilt-x');
+      panel.style.removeProperty('--tilt-y');
+    }
+  }
+  tile.addEventListener('pointermove', event => { if (event.pointerType !== 'touch') light(event); }, { passive: true });
+  tile.addEventListener('pointerdown', light, { passive: true });
+  tile.addEventListener('pointerup', event => { if (event.pointerType === 'touch') reset(); });
+  tile.addEventListener('pointerleave', reset);
+  tile.addEventListener('pointercancel', reset);
+}

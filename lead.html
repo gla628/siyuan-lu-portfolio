@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#11182d">
+    <meta name="description" content="鲁思远的 AI 线索评估工作流案例，含评测、发布及可交互的线索筛选示例。">
+    <title>AI 线索评估工作流｜鲁思远</title>
+    <link rel="stylesheet" href="styles.css?v=5">
+    <script src="motion.js?v=4" defer></script>
+    <script src="demo.js?v=5" defer></script>
+  </head>
+  <body class="case-page" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" aria-label="鲁思远，返回作品集首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>鲁思远</span><span class="brand-latin" lang="en">Siyuan Lu</span>
+        </a>
+        <nav aria-label="主要导航">
+          <a href="index.html#capabilities">能力</a><a href="index.html#projects" aria-current="true">项目</a><a href="index.html#experience">经历</a>
+        </nav>
+        <a class="button button-small button-outline header-action" href="#demo">试用演示</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="case-banner" data-ambient="violet">
+        <canvas class="ambient-sky" data-sky aria-hidden="true"></canvas>
+        <div class="container case-hero">
+          <div>
+            <a class="text-link case-back" href="index.html#projects">全部项目</a>
+            <h1>AI 线索评估工作流</h1>
+            <p>同一条线索有两种说法，整条丢掉会漏掉有价值的部分，原样采纳又会带进未经核实的判断。我为模型加上逐项证据、复核条件与版本评测。</p>
+            <a class="button button-primary" href="#demo">回放评测样本</a>
+          </div>
+          <dl class="case-facts">
+            <div><dt>我的工作</dt><dd>规则设计、对照评测、版本发布 · 2026.09</dd></div>
+            <div><dt>完成范围</dt><dd>接入两条既有定时任务。新版由正式批次加载，保留回退路径。</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="detail-night">
+        <section class="case-demo-band" id="demo" aria-labelledby="lead-demo-title">
+          <div class="container demo-section" data-demo="lead">
+            <div class="demo-intro"><h2 id="lead-demo-title">三份材料，三种处理方式</h2><p>以下摘自项目里的受控评测。选一份匿名化的虚构样本，可回放新版模型当时的判断。</p></div>
+            <div class="demo-shell lead-demo" data-reveal>
+              <div class="demo-controls">
+                <fieldset>
+                  <legend>选择评测材料</legend>
+                  <label class="sample-choice"><input name="lead-sample" type="radio" value="disputed" checked><span>名单与澄清函冲突</span></label>
+                  <label class="sample-choice"><input name="lead-sample" type="radio" value="excluded"><span>完整材料排除了候选</span></label>
+                  <label class="sample-choice"><input name="lead-sample" type="radio" value="incomplete"><span>只知道一次实验通过</span></label>
+                </fieldset>
+                <div class="sample-record"><span class="record-label">当时的输入 · 摘要</span><p data-lead-input>附件列入甲供应商，同日澄清函却称名单可能沿用旧版。乙供应商有另一份独立订单。</p></div>
+              </div>
+              <div class="demo-output" aria-live="polite" aria-atomic="true">
+                <div class="output-heading"><h3>新版评测记录</h3><span class="output-state" data-lead-status data-tone="attention">局部待核</span></div>
+                <dl class="review-trace">
+                  <div><dt>证据支持到哪里</dt><dd data-lead-reason>甲的资格有冲突。乙的独立订单有依据，保留为候选。</dd></div>
+                  <div><dt>下一步</dt><dd data-lead-next>交人工核实甲的最终名单，乙的判断继续有效。</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="container case-notes" aria-labelledby="lead-details-title">
+          <h2 class="section-title section-title-large" id="lead-details-title">从判断规则到正式运行</h2>
+          <article class="case-note" id="implementation">
+            <h3>把模型、脚本和人的职责分开</h3>
+            <p>模型根据给定资料逐项判断，保留依据、缺失材料和是否需要人工复核。脚本负责按时调度、校验输出，人工决定证据冲突如何处置。我定义输入范围、可用工具及失败后的恢复方式，推动这套规则接入 <strong>2 条既有定时任务</strong>。</p>
+          </article>
+          <article class="case-note" id="validation">
+            <h3>固定材料，只换提示词</h3>
+            <p>抽取 <strong>2 组归档输入</strong>，再构造 <strong>6 组受控情境</strong>，覆盖资料不足、明确反证和局部冲突。每组在相同模型与配置下分别跑旧版、新版，各运行一次，共 <strong>16 次调用</strong>。逐案检查候选、证据和复核标记。</p>
+          </article>
+          <article class="case-note">
+            <h3>一次关键的版本差异</h3>
+            <p>在名单冲突的样本里，两版都保留了乙。旧版只在说明中提到甲的疑点，新版还单列冲突证据并标记需要人工复核，后续流程可以直接识别。新版通过验收后由正式批次加载，并保留切回旧版的路径。</p>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner"><a href="index.html#projects">全部项目</a><a href="index.html#project-marketing">图文营销智能体</a></div>
+    </footer>
+  </body>
+</html>

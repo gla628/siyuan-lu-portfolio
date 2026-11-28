@@ -1,0 +1,92 @@
+.film-layout {
+  display: grid;
+  grid-template-columns: minmax(10.75rem, 1fr) minmax(0, 2.5fr);
+  gap: clamp(1rem, 2.25vw, 1.8rem);
+  align-items: start;
+}
+.film-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+.film-option {
+  display: grid;
+  grid-template-columns: clamp(3.25rem, 5vw, 4.5rem) minmax(0, 1fr);
+  gap: .65rem;
+  align-items: center;
+  width: 100%;
+  padding: .42rem;
+  border: 1px solid var(--hairline);
+  border-radius: .45rem;
+  background: #121a31;
+  color: var(--night-text);
+  text-align: left;
+}
+.film-option:hover {
+  border-color: #b0a1e2;
+  background: #202542;
+}
+.film-option:target { outline: 2px solid var(--lilac); outline-offset: 2px; }
+.film-option[aria-pressed="true"] {
+  border-color: var(--lilac-strong);
+  background: #2a2b4d;
+}
+.film-option img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: .2rem;
+  background: #090c18;
+}
+.film-name {
+  display: block;
+  font-size: .875rem;
+  font-weight: 640;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.film-option time {
+  display: block;
+  margin-top: .22rem;
+  color: var(--night-muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.film-player {
+  min-width: 0;
+}
+.film-player video {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--film-aspect, 4 / 3);
+  max-height: min(64vh, 33rem);
+  max-height: min(64svh, 33rem);
+  background: #090c18;
+  object-fit: contain;
+  border: 1px solid var(--hairline);
+  border-radius: .55rem;
+}
+.film-player figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .3rem 1rem;
+  margin-top: .7rem;
+}
+.film-player h3 { font-size: clamp(1.12rem, 1.8vw, 1.52rem); line-height: 1.4; }
+.film-player figcaption p {
+  margin-top: .24rem;
+  color: var(--night-copy);
+  font-size: .9rem;
+}
+.film-player figcaption .work-link {
+  flex-shrink: 0;
+}
+@media (max-width: 42rem) {
+  .film-layout { grid-template-columns: minmax(0, 1fr); }
+  .film-option { grid-template-columns: 3rem minmax(0, 1fr); gap: .45rem; }
+  .film-player figcaption { flex-wrap: wrap; }
+}

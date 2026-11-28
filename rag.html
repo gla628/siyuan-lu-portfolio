@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#142730">
+    <meta name="description" content="基于合成验收资料的文档引用检查演示。">
+    <title>文档引用检查演示｜鲁思远</title>
+    <link rel="stylesheet" href="styles.css?v=5">
+    <script src="motion.js?v=4" defer></script>
+    <script src="demo.js?v=5" defer></script>
+  </head>
+  <body class="case-page" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" aria-label="鲁思远，返回作品集首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>鲁思远</span><span class="brand-latin" lang="en">Siyuan Lu</span>
+        </a>
+        <nav aria-label="主要导航">
+          <a href="index.html#capabilities">能力</a><a href="index.html#projects" aria-current="true">项目</a><a href="index.html#experience">经历</a>
+        </nav>
+        <a class="button button-small button-outline header-action" href="#demo">试用演示</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="case-banner case-banner-rag" data-ambient="teal">
+        <canvas class="ambient-sky" data-sky aria-hidden="true"></canvas>
+        <div class="container case-hero">
+          <div>
+            <a class="text-link case-back" href="index.html#projects">全部项目</a>
+            <h1>文档引用检查演示</h1>
+            <p>用产品手册的合成样例演示资料更新后，如何定位草稿所引原文并检查版本。</p>
+            <a class="button button-primary" href="#demo">试用引用检查</a>
+          </div>
+          <dl class="case-facts case-facts-rag">
+            <div><dt>演示内容</dt><dd>文档检索、原文定位、引用版本校验</dd></div>
+            <div><dt>样例材料</dt><dd>两版合成产品说明与一篇待审草稿。</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="detail-night">
+        <section class="case-demo-band rag-demo-band" id="demo" aria-labelledby="rag-demo-title">
+          <div class="container demo-section" data-demo="rag">
+            <div class="demo-intro"><h2 id="rag-demo-title">保修期改了，旧稿还能送审吗？</h2><p>两版产品说明来自项目的合成验收资料。在这个交互示例里，你可以更新手册、查看旧引文，再修正草稿。</p></div>
+            <div class="demo-shell rag-demo" data-reveal>
+              <div class="demo-controls">
+                <h3>资料库</h3>
+                <div class="sample-record source-record"><div class="source-heading"><strong>星河产品说明</strong><span class="source-version" data-source-version>v1</span></div><p data-source-text>星河咖啡机的保修期为24个月，保修服务仅覆盖正常使用。</p></div>
+                <div class="stacked-actions"><button class="button button-outline" type="button" data-action="revise-source">更新手册至 36 个月</button><button class="button button-outline" type="button" data-action="refresh-draft" disabled>用新引文修正草稿</button></div>
+              </div>
+              <div class="demo-output">
+                <div class="output-heading"><h3>待审草稿</h3><span class="output-state" data-draft-status>引用 v1</span></div>
+                <p class="demo-draft"><span data-draft-text>星河咖啡机享 24 个月保修，仅覆盖正常使用。</span><sup>1</sup></p>
+                <details class="source-details"><summary>查看草稿所引原文</summary><blockquote><strong data-citation-title>星河产品说明 v1 · 第 2 行</strong><span data-citation-text>星河咖啡机的保修期为24个月，保修服务仅覆盖正常使用。</span></blockquote></details>
+                <button class="button button-primary" type="button" data-action="review-draft">检查送审条件</button>
+                <p class="review-result" data-review-result role="status">当前草稿引用手册 v1。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="container case-notes" aria-labelledby="rag-details-title">
+          <h2 class="section-title section-title-large" id="rag-details-title">从产品手册到可审稿件</h2>
+          <article class="case-note" id="implementation">
+            <h3>让每句话能回到原文</h3>
+            <p>TXT 和 Markdown 保留行号，PDF 保留页码，Word 保留段落或表格行。片段进入 SQLite FTS5 全文索引，用 BM25 排序。在浏览器验收里，输入“星河 保修”会命中说明书 <strong>第 2 行、第 1–27 个字符</strong>。审核人能直接核对原句。</p>
+          </article>
+          <article class="case-note">
+            <h3>让资料变更进入审核流程</h3>
+            <p>草稿保存引文、出处和当时的版本。来源更新或删除后，系统保留旧引文供追溯，拦截带有失效引用的提交和审批。编辑重新检索并替换引文后才能送审。实测走过退回、修改、再送审、通过，重启后仍能读到已通过的版本。</p>
+          </article>
+          <article class="case-note" id="validation">
+            <h3>把检索、模型接口和桌面交付分别验收</h3>
+            <p>联调使用模拟模型响应检查草稿保存与异常输出拦截。图文模块完成 <strong>Mac 桌面交付</strong>，关键词检索环节另有真实平台试用记录。</p>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner"><a href="index.html#projects">全部项目</a><a href="lead.html">另一个案例 · AI 线索评估工作流</a></div>
+    </footer>
+  </body>
+</html>

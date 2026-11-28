@@ -1,0 +1,249 @@
+@font-face {
+  font-family: "Workroom Display";
+  src: url("assets/type/workroom-display.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+601D, U+8FDC, U+9C81;
+}
+
+.hero-band { padding-block: clamp(1.4rem, 4vh, 2.75rem) clamp(.4rem, 1.3vh, 1.15rem); }
+.hero-introduction { text-align: center; }
+.hero-name {
+  color: #f1f3ff;
+  font: 900 clamp(4rem, 6.25vw, 6.05rem)/1.08 "Workroom Display", var(--title-font);
+  letter-spacing: -.035em;
+  text-indent: -.035em;
+}
+.hero-role-name {
+  margin: .55rem auto 0;
+  color: #d1d9ee;
+  font-size: clamp(1rem, 1.6vw, 1.45rem);
+  font-weight: 630;
+  line-height: 1.45;
+  letter-spacing: .015em;
+}
+.hero-role-dot { color: #b8a7e8; }
+
+.identity-print {
+  --print-width: clamp(22rem, min(39vw, 57vh), 33rem);
+  --professor-ink: #efbb9e;
+  --coder-ink: #9fddfc;
+  --professor-paper: #ffd9c2;
+  --coder-paper: #c4efff;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 70rem);
+  margin: clamp(.75rem, 2vh, 1.25rem) auto 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.portrait-stage {
+  --portrait-cut: 49.1%;
+  --print-shift: 0px;
+  --engraving-shift: 0px;
+  --glyph-shift: 0px;
+  --teacher-lines: .64;
+  --developer-lines: .64;
+  position: relative;
+  height: calc(var(--print-width) * 1.19);
+  touch-action: pan-y pinch-zoom;
+}
+.portrait-stage[role="slider"] { cursor: ew-resize; }
+.portrait-stage:focus-visible { outline: 1px dashed #c2bfed; outline-offset: 4px; border-radius: .35rem; }
+.marginalia, .marginalia canvas, .portrait-floor, .portrait-proof,
+.portrait-half, .registered-print, .type-paper, .silver-letters {
+  position: absolute;
+  inset: 0;
+}
+.marginalia { overflow: clip; pointer-events: none; }
+.marginalia canvas { display: block; width: 100%; height: 100%; }
+.engraved-lines { opacity: var(--teacher-lines); transform: translateX(var(--engraving-shift)); }
+.code-lines { opacity: var(--developer-lines); transform: translateX(var(--glyph-shift)); }
+.portrait-floor {
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 0 99%, transparent);
+  mask-image: linear-gradient(#000 0 99%, transparent);
+}
+.portrait-shift {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--print-width) * -.055);
+  width: var(--print-width);
+  aspect-ratio: 4 / 5;
+  transform: translateX(calc(-50% + var(--print-shift)));
+}
+.portrait-half { overflow: clip; }
+.half-teaching { clip-path: inset(0 max(0px, calc(100% - var(--portrait-cut) - .25px)) 0 0); }
+.half-development { clip-path: inset(0 0 0 var(--portrait-cut)); }
+.registered-print {
+  transform-origin: 0 0;
+  transform: translate(-.58141%, -.35483%) scale(1.01250796);
+}
+.portrait-half img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.professor-ink {
+  -webkit-mask: var(--mask-engraving) center / 100% 100% no-repeat;
+  mask: var(--mask-engraving) center / 100% 100% no-repeat;
+}
+.type-paper {
+  isolation: isolate;
+  background: radial-gradient(ellipse 66% 78% at 51% 52%, #e7eaf0 0%, #d5dfea 46%, #b2c2d5 76%, #91a2bd 100%);
+  -webkit-mask: var(--mask-code-paper) center / 100% 100% no-repeat;
+  mask: var(--mask-code-paper) center / 100% 100% no-repeat;
+}
+.type-paper img { mix-blend-mode: multiply; }
+.silver-letters {
+  background-color: #c3d5ef;
+  -webkit-mask: var(--mask-code-silver) center / 100% 100% no-repeat;
+  mask: var(--mask-code-silver) center / 100% 100% no-repeat;
+}
+
+.portrait-roles {
+  position: absolute;
+  z-index: 2;
+  inset: 39% 0 0;
+  pointer-events: none;
+}
+.portrait-role {
+  position: absolute;
+  top: 0;
+  width: calc((100% - var(--print-width)) / 2 - 1rem);
+}
+.professor-role { left: 0; --role-ink: var(--professor-ink); --role-paper: var(--professor-paper); --role-opacity: var(--professor-opacity, 1); }
+.coder-role { right: 0; text-align: right; --role-ink: var(--coder-ink); --role-paper: var(--coder-paper); --role-opacity: var(--coder-opacity, 1); }
+.role-select {
+  display: inline-grid;
+  justify-items: start;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .35rem 0 .6rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: .15rem;
+  text-align: inherit;
+  background: transparent;
+  color: inherit;
+  opacity: var(--role-opacity);
+  pointer-events: auto;
+}
+.role-select:disabled { cursor: default; }
+.coder-role .role-select { justify-items: end; }
+.role-select:is(:hover, :focus-visible, [aria-pressed="true"]):not(:disabled) { border-bottom-color: var(--role-ink); outline-color: var(--role-paper); }
+.role-label { color: var(--role-ink); }
+.professor-role .role-label { font: italic 550 clamp(1.22rem, 1.95vw, 1.7rem)/1.08 Georgia, "Times New Roman", serif; }
+.coder-role .role-label { font: 520 clamp(1.08rem, 1.7vw, 1.5rem)/1.18 var(--data-font); letter-spacing: -.045em; }
+.role-title {
+  display: block;
+  width: max-content;
+  color: var(--role-paper);
+  font-size: clamp(1.28rem, 2.47vw, 2.35rem);
+  font-weight: 740;
+  line-height: 1.26;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.role-words { position: relative; display: block; }
+@supports (background-clip: text) {
+  .role-words {
+    background: linear-gradient(105deg, var(--role-paper) 0, var(--role-ink) 45%, #d4b8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+.portrait-evidence {
+  max-width: 17.3rem;
+  margin-top: .82rem;
+  color: #d9e0f2;
+  font-size: clamp(.82rem, 1.15vw, .98rem);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  visibility: hidden;
+  opacity: 0;
+}
+.coder-role .portrait-evidence { margin-inline-start: auto; }
+.portrait-evidence strong { color: var(--role-paper); }
+[data-role="professor"] #professor-evidence,
+[data-role="coder"] #coder-evidence {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.identity-print:not([data-portrait-ready]) .portrait-evidence { visibility: visible; opacity: 1; pointer-events: auto; }
+.role-title[data-typing] .role-words { animation: role-letters .71s steps(7, end) both; }
+.role-title[data-typing]::after {
+  content: "";
+  position: absolute;
+  inset: .16em auto .16em 0;
+  width: max(2px, .046em);
+  border-radius: 1px;
+  background: #e0ceff;
+  box-shadow: 0 0 .35em #ad8effbc;
+  animation: role-caret .71s steps(7, end) both, role-caret-blink .8s .72s step-end 2;
+}
+.role-title { position: relative; }
+@keyframes role-letters { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes role-caret { from { left: 0; } to { left: 100%; } }
+@keyframes role-caret-blink { 53% { opacity: 0; } }
+
+@media (max-width: 54rem) {
+  .hero-band { padding-block: 1.35rem .8rem; }
+  .hero-name { font-size: clamp(3.5rem, 13.8vw, 5.1rem); }
+  .hero-role-name { margin-top: .4rem; font-size: clamp(.97rem, 4vw, 1.22rem); }
+  .identity-print {
+    --print-width: min(85vw, 23rem);
+    width: min(100%, 36rem);
+    margin-top: .85rem;
+  }
+  .portrait-stage { height: calc(var(--print-width) * 1.165); }
+  .marginalia { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .portrait-roles {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: .25rem .55rem;
+    margin-top: -.13rem;
+  }
+  .portrait-role { display: contents; }
+  .role-select { grid-row: 1; justify-self: start; gap: .16rem; padding: .15rem 0 .35rem; }
+  .coder-role .role-select { justify-self: end; }
+  .professor-role .role-label { font-size: clamp(1.03rem, 4.12vw, 1.32rem); }
+  .coder-role .role-label { font-size: clamp(.94rem, 3.8vw, 1.15rem); }
+  .role-title { font-size: clamp(1rem, 4.55vw, 1.52rem); letter-spacing: -.025em; }
+  .portrait-evidence, .coder-role .portrait-evidence {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+    min-height: 3.85rem;
+    max-width: 28rem;
+    margin: .25rem 0 0;
+    padding-top: .15rem;
+    font-size: .82rem;
+    line-height: 1.58;
+    text-align: center;
+    align-self: start;
+  }
+  .identity-print:not([data-portrait-ready]) #coder-evidence { grid-row: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-shift { transform: translateX(-50%); }
+  .marginalia canvas { transform: none; }
+  .role-title[data-typing] .role-words { animation: none; }
+  .role-title[data-typing]::after { content: none; }
+}
+@media (forced-colors: active) {
+  .role-select { opacity: 1; }
+  .role-label, .role-words, .portrait-evidence strong { color: CanvasText; background: none; }
+  .role-title[data-typing]::after { background: CanvasText; }
+  .type-paper, .silver-letters { forced-color-adjust: none; }
+}
