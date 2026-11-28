@@ -125,15 +125,32 @@
 [data-sound-mode="off"] .sound-center::before { width: 9px; margin: 0; border: 0; border-top: 1.5px solid; transform: rotate(-42deg); }
 [data-sound-mode="video"] .sound-center { background: #a7dcf6; }
 [data-sound-mode="video"] .sound-center::before { width: 9px; height: 9px; margin: 0; border: 0; background: currentColor; clip-path: polygon(0 45%, 20% 45%, 20% 100%, 0 100%, 0 45%, 40% 45%, 40% 0, 60% 0, 60% 100%, 40% 100%, 40% 45%, 80% 45%, 80% 20%, 100% 20%, 100% 100%, 80% 100%, 80% 45%); }
-.sound-copy { display: grid; gap: .1rem; line-height: 1.15; }
-.sound-track { color: #edf0ff; font-size: .74rem; font-weight: 675; letter-spacing: .015em; }
+.sound-copy { display: grid; gap: .14rem; min-inline-size: 2.85rem; line-height: 1.15; }
+.sound-wave { display: flex; align-items: center; gap: 3px; inline-size: max-content; block-size: .92rem; }
+.sound-wave i {
+  --wave-rest: .26;
+  display: block;
+  inline-size: 3px;
+  block-size: 100%;
+  border-radius: 2px;
+  background: linear-gradient(#9df7ed, #b8a7ff);
+  transform: scaleY(var(--wave-rest));
+  opacity: .62;
+}
+.sound-wave i:nth-child(2), .sound-wave i:nth-child(4) { --wave-rest: .44; }
+.sound-wave i:nth-child(3) { --wave-rest: .65; }
+[data-sound-mode="playing"] .sound-wave i {
+  transform: scaleY(var(--wave-level, var(--wave-rest)));
+  opacity: 1;
+  box-shadow: 0 0 .3rem #a4c0ff5c;
+}
 .sound-status { color: #bdc8e6; font: 540 .62rem/1.25 var(--data-font); font-variant-numeric: tabular-nums; }
 @keyframes sound-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 46rem) {
   .site-sound { gap: .38rem; min-height: 2.75rem; padding-inline: .21rem .46rem; }
   .sound-record { width: 1.87rem; }
-  .sound-track { font-size: .66rem; }
+  .sound-wave { block-size: .81rem; }
   .sound-status { font-size: .59rem; }
 }
 @media (max-width: 23rem) {
@@ -141,11 +158,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sound-vinyl { animation: none; }
+  [data-sound-mode="playing"] .sound-wave i { transform: scaleY(var(--wave-rest)); }
 }
 @media (forced-colors: active) {
   .sound-record { outline: 1px solid ButtonText; }
   .sound-center { color: ButtonText; outline: 1px solid ButtonText; }
-  .sound-track, .sound-status { color: ButtonText; }
+  .sound-wave i { background: ButtonText; }
+  .sound-status { color: ButtonText; }
 }
 
 .opening-layer {
