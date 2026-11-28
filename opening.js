@@ -28,7 +28,7 @@
   const nav = [...header.querySelectorAll('nav a')];
   const guideTargets = [
     header.querySelector('.brand'), ...nav,
-    ...document.querySelectorAll('.hero-name, .hero-role-name, .role-label, .role-title, .portrait-proof, #capabilities-title')
+    ...document.querySelectorAll('.hero-name, .hero-role-name, .hero-role-english, .role-label, .role-title, .portrait-proof, #capabilities-title')
   ];
 
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
@@ -51,7 +51,7 @@
   let viewportHeight = innerHeight;
 
   const launchDelays = new Map([
-    ['.brand-home-icon, .brand-name', 0], ['.hero-name', 55], ['.hero-role-name', 640],
+    ['.brand-home-icon, .brand-name', 0], ['.hero-name', 55], ['.hero-role-name', 640], ['.hero-role-english', 940],
     ['.portrait-proof', 1080], ['.professor-role .role-label', 1660], ['.coder-role .role-label', 1870],
     ['.professor-role .role-title', 2500], ['.coder-role .role-title', 2730],
     ['#capabilities-title', 4450]
