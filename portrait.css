@@ -15,17 +15,25 @@
 .hero-introduction { min-block-size: var(--signature-space); }
 .identity-signature { display: flex; align-items: center; gap: clamp(1rem, 2.15vw, 2.15rem); }
 .hero-name {
+  --wordmark-mask: url("assets/type/workroom-outline-desktop.png");
+  position: relative;
   flex: 0 0 auto;
-  color: #f1f3ff;
+  color: #bdebfa;
   font: 900 clamp(3.1rem, 5vw, 4.6rem)/1.06 "Workroom Display", var(--title-font);
   letter-spacing: -.035em;
 }
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .hero-name {
-    background: linear-gradient(103deg, #6ee7f4 4%, #aaa0ff 43%, #ff6ecf 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  .hero-name { color: transparent; }
+  /* Keep the outline inside the heading's separate assembly mask. */
+  .hero-name::after {
+    content: "";
+    position: absolute;
+    inset: -.04166667em;
+    pointer-events: none;
+    background: #bdebfa;
+    -webkit-mask: var(--wordmark-mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--wordmark-mask) 0 0 / 100% 100% no-repeat;
+    mask-mode: alpha;
   }
 }
 .hero-role { display: grid; min-inline-size: 0; gap: .22rem; }
@@ -234,7 +242,10 @@
     padding-block: 1.35rem .8rem;
   }
   .identity-signature { gap: clamp(.65rem, 4vw, 1.55rem); }
-  .hero-name { font-size: clamp(2.3rem, 10.9vw, 3.8rem); }
+  .hero-name {
+    --wordmark-mask: url("assets/type/workroom-outline-phone.png");
+    font-size: clamp(2.3rem, 10.9vw, 3.8rem);
+  }
   .hero-role { gap: .16rem; }
   .hero-role-name { font-size: clamp(.86rem, 3.8vw, 1.2rem); }
   .hero-role-english { font: 550 clamp(.65rem, 2.8vw, .78rem)/1.32 var(--body-font); }
@@ -284,6 +295,7 @@
 @media (forced-colors: active) {
   .role-select { opacity: 1; }
   .hero-name, .hero-role-name .hero-role-term { color: CanvasText; background: none; }
+  .hero-name::after { content: none; }
   .role-label, .role-words, .portrait-evidence strong { color: CanvasText; background: none; }
   .role-title[data-typing]::after { background: CanvasText; }
   .type-paper, .silver-letters { forced-color-adjust: none; }
