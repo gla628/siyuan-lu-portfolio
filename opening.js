@@ -1,7 +1,11 @@
-(() => {
+(function assemblePortfolio() {
   'use strict';
 
   const root = document.documentElement;
+  if (root.dataset.brandEntry && root.dataset.brandEntry !== 'entered') {
+    document.addEventListener('portfolio-entered', assemblePortfolio, { once: true });
+    return;
+  }
   const layer = document.querySelector('[data-opening-layer]');
   const canvas = layer?.querySelector('canvas');
   const ink = canvas?.getContext('2d');
@@ -53,7 +57,9 @@
   const launchDelays = new Map([
     ['.brand-home-icon, .brand-name', 0], ['.hero-name', 55], ['.hero-role-name', 640], ['.hero-role-english', 940],
     ['.portrait-proof', 1080], ['.professor-role .role-label', 1660], ['.coder-role .role-label', 1870],
+    ['.professor-role .role-subtitle', 2050], ['.coder-role .role-subtitle', 2190],
     ['.professor-role .role-title', 2500], ['.coder-role .role-title', 2730],
+    ['#professor-evidence', 2880], ['#coder-evidence', 3090],
     ['#capabilities-title', 4450]
   ]);
   for (const [selector, delay] of launchDelays) {

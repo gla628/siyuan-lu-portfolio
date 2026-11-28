@@ -96,7 +96,7 @@
     return down(bottom(a), top(b));
   }
 
-  function mount(map, { kind, first, schedule, layoutPath, branches = new Set(), instantTarget }) {
+  function mount(map, { kind, first, schedule, layoutPath, branches = new Set() }) {
     if (!map) return;
     const canvas = map.querySelector('canvas');
     const ink = canvas.getContext('2d');
@@ -122,8 +122,6 @@
     const branchTimes = kind === 'skill'
       ? calls.map(call => call.at)
       : schedule.filter(([from, , , , branch]) => from === 'supervisor' || branch === 'feedback').map(edge => edge[3]);
-    const showOnEntry = () => instantTarget?.contains(document.getElementById(location.hash.slice(1)));
-
     let mode = 'ready';
     let elapsed = 0;
     let glow = 0;
@@ -371,7 +369,7 @@
       });
     }
 
-    if (reduced.matches || showOnEntry()) showFull();
+    if (reduced.matches) showFull();
     else {
       setMode('waiting');
       markNodes();
@@ -391,7 +389,6 @@
       if (reduced.matches) showFull();
       else sync();
     });
-    if (instantTarget) window.addEventListener('hashchange', () => { if (showOnEntry()) showFull(); });
     document.addEventListener('visibilitychange', sync);
     new ResizeObserver(fit).observe(map);
     document.fonts.ready.then(fit);
@@ -405,8 +402,7 @@
     first: 'distill',
     schedule: universitySchedule,
     layoutPath: universityPath,
-    branches: new Set([...university?.querySelectorAll('[data-university-room]') ?? []].map(node => node.dataset.universityNode)),
-    instantTarget: document.getElementById('university-proof')
+    branches: new Set([...university?.querySelectorAll('[data-university-room]') ?? []].map(node => node.dataset.universityNode))
   });
   mount(document.querySelector('[data-skill-map]'), {
     kind: 'skill',

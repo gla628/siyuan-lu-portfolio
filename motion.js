@@ -21,7 +21,7 @@ const homeCometRoutes = [
 for (const field of document.querySelectorAll('[data-ambient]')) {
   const canvas = field.querySelector('[data-sky]');
   const context = canvas.getContext('2d');
-  const continuousSky = field.classList.contains('home-field');
+  const continuousSky = field.matches('.home-field, .brand-intro');
   const colors = field.dataset.ambient === 'teal'
     ? ['172,247,226', '146,190,255', '255,219,178']
     : ['209,187,255', '169,204,255', '255,215,180'];
@@ -322,4 +322,15 @@ for (const tile of document.querySelectorAll('.project-card, .capability')) {
   tile.addEventListener('pointerup', event => { if (event.pointerType === 'touch') reset(); });
   tile.addEventListener('pointerleave', reset);
   tile.addEventListener('pointercancel', reset);
+}
+
+const career = document.querySelector('.career-body');
+if (career) {
+  let fadeWatermark;
+  career.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
+    career.setAttribute('data-watermark-touch', '');
+    clearTimeout(fadeWatermark);
+    fadeWatermark = setTimeout(() => career.removeAttribute('data-watermark-touch'), 820);
+  }, { passive: true });
 }

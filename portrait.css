@@ -7,9 +7,26 @@
   unicode-range: U+601D, U+8FDC, U+9C81;
 }
 
+@font-face {
+  font-family: "Anton";
+  src: url("assets/type/anton-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("assets/type/instrument-serif-italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 .hero-band {
-  --signature-space: calc(clamp(4rem, 6.25vw, 6.05rem) * 1.08 + clamp(1rem, 1.6vw, 1.45rem) * 1.45 + .55rem);
-  padding-block: clamp(1.4rem, 4vh, 2.75rem) clamp(.4rem, 1.3vh, 1.15rem);
+  --hero-display-ink: #f6f4fb;
+  --signature-space: clamp(6.45rem, 9vw, 7.4rem);
+  padding-block: clamp(1.5rem, 3.4vh, 2.6rem) clamp(.4rem, 1.3vh, 1.15rem);
 }
 /* Keep the portrait on its established baseline when the two title lines sit alongside the name. */
 .hero-introduction { min-block-size: var(--signature-space); }
@@ -18,7 +35,7 @@
   --wordmark-mask: url("assets/type/workroom-outline-desktop.png");
   position: relative;
   flex: 0 0 auto;
-  color: #bdebfa;
+  color: var(--hero-display-ink);
   font: 900 clamp(3.1rem, 5vw, 4.6rem)/1.06 "Workroom Display", var(--title-font);
   letter-spacing: -.035em;
 }
@@ -30,7 +47,7 @@
     position: absolute;
     inset: -.04166667em;
     pointer-events: none;
-    background: #bdebfa;
+    background: var(--hero-display-ink);
     -webkit-mask: var(--wordmark-mask) 0 0 / 100% 100% no-repeat;
     mask: var(--wordmark-mask) 0 0 / 100% 100% no-repeat;
     mask-mode: alpha;
@@ -68,14 +85,16 @@
 .hero-role-dot { color: #b8a7e8; }
 
 .identity-print {
-  --print-width: clamp(22rem, min(39vw, 57vh), 33rem);
+  --print-width: clamp(22rem, min(46vw, 65vh), 39rem);
+  --role-label-size: clamp(4.8rem, 14.1vw, 12.75rem);
+  --role-subtitle-size: clamp(1.95rem, 4.2vw, 4rem);
   --professor-ink: #efbb9e;
   --coder-ink: #9fddfc;
   --professor-paper: #ffd9c2;
   --coder-paper: #c4efff;
   position: relative;
   isolation: isolate;
-  width: min(100%, 70rem);
+  width: min(100%, 76rem);
   margin: clamp(.75rem, 2vh, 1.25rem) auto 0;
   -webkit-tap-highlight-color: transparent;
 }
@@ -87,7 +106,7 @@
   --teacher-lines: .64;
   --developer-lines: .64;
   position: relative;
-  height: calc(var(--print-width) * 1.19);
+  height: calc(var(--print-width) * 1.08);
   touch-action: pan-y pinch-zoom;
 }
 .portrait-stage[role="slider"] { cursor: ew-resize; }
@@ -105,8 +124,8 @@
   z-index: 1;
   overflow: clip;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 0 99%, transparent);
-  mask-image: linear-gradient(#000 0 99%, transparent);
+  -webkit-mask-image: linear-gradient(#000 82%, #000c 92%, transparent);
+  mask-image: linear-gradient(#000 82%, #000c 92%, transparent);
 }
 .portrait-shift {
   position: absolute;
@@ -151,20 +170,33 @@
 .portrait-roles {
   position: absolute;
   z-index: 2;
-  inset: 39% 0 0;
+  inset: -2.5rem 0 0;
   pointer-events: none;
 }
 .portrait-role {
   position: absolute;
   top: 0;
-  width: calc((100% - var(--print-width)) / 2 - 1rem);
+  width: min(34%, 27rem);
 }
-.professor-role { left: 0; --role-ink: var(--professor-ink); --role-paper: var(--professor-paper); --role-opacity: var(--professor-opacity, 1); }
-.coder-role { right: 0; text-align: right; --role-ink: var(--coder-ink); --role-paper: var(--coder-paper); --role-opacity: var(--coder-opacity, 1); }
+.professor-role {
+  left: 0;
+  --role-ink: var(--professor-ink);
+  --role-paper: var(--professor-paper);
+  --role-emphasis: var(--professor-emphasis, .5);
+}
+.coder-role {
+  right: 0;
+  text-align: right;
+  --role-ink: var(--coder-ink);
+  --role-paper: var(--coder-paper);
+  --role-emphasis: var(--coder-emphasis, .5);
+}
 .role-select {
   display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  gap: .35rem;
+  gap: .3rem;
+  width: 100%;
   min-height: 2.75rem;
   padding: .35rem 0 .6rem;
   border: 0;
@@ -173,24 +205,47 @@
   text-align: inherit;
   background: transparent;
   color: inherit;
-  opacity: var(--role-opacity);
   pointer-events: auto;
 }
 .role-select:disabled { cursor: default; }
 .coder-role .role-select { justify-items: end; }
 .role-select:is(:hover, :focus-visible, [aria-pressed="true"]):not(:disabled) { border-bottom-color: var(--role-ink); outline-color: var(--role-paper); }
-.role-label { color: var(--role-ink); }
-.professor-role .role-label { font: italic 550 clamp(1.22rem, 1.95vw, 1.7rem)/1.08 Georgia, "Times New Roman", serif; }
-.coder-role .role-label { font: 520 clamp(1.08rem, 1.7vw, 1.5rem)/1.18 var(--data-font); letter-spacing: -.045em; }
+.role-label, .role-subtitle { color: var(--hero-display-ink); }
+.role-label {
+  font: 400 var(--role-label-size)/.93 "Anton", "Arial Narrow", sans-serif;
+  letter-spacing: -.042em;
+  white-space: nowrap;
+  opacity: calc(.41 + .47 * var(--role-emphasis));
+}
+.role-label-text {
+  display: block;
+  transform: scaleX(.62);
+  transform-origin: left center;
+}
+.professor-role .role-label-text { text-transform: uppercase; }
+.coder-role .role-label-text {
+  transform: scaleX(.78);
+  transform-origin: right center;
+}
+.role-subtitle {
+  margin-top: -.1em;
+  font: italic 400 var(--role-subtitle-size)/1.16 "Instrument Serif", Georgia, serif;
+  letter-spacing: .016em;
+  word-spacing: .052em;
+  white-space: nowrap;
+  opacity: calc(.59 + .30 * var(--role-emphasis));
+}
+.role-subtitle-text { display: block; }
 .role-title {
   display: block;
   width: max-content;
   color: var(--role-paper);
-  font-size: clamp(1.28rem, 2.47vw, 2.35rem);
-  font-weight: 740;
+  font-size: clamp(.95rem, 1.65vw, 1.5rem);
+  font-weight: 660;
   line-height: 1.26;
-  letter-spacing: -.04em;
+  letter-spacing: -.035em;
   white-space: nowrap;
+  opacity: calc(.81 + .19 * var(--role-emphasis));
 }
 .role-words { position: relative; display: block; }
 @supports (background-clip: text) {
@@ -208,18 +263,11 @@
   font-size: clamp(.82rem, 1.15vw, .98rem);
   line-height: 1.7;
   overflow-wrap: break-word;
-  visibility: hidden;
-  opacity: 0;
-}
-.coder-role .portrait-evidence { margin-inline-start: auto; }
-.portrait-evidence strong { color: var(--role-paper); }
-[data-role="professor"] #professor-evidence,
-[data-role="coder"] #coder-evidence {
-  visibility: visible;
-  opacity: 1;
+  opacity: calc(.79 + .21 * var(--role-emphasis));
   pointer-events: auto;
 }
-.identity-print:not([data-portrait-ready]) .portrait-evidence { visibility: visible; opacity: 1; pointer-events: auto; }
+.coder-role .portrait-evidence { margin-inline-start: auto; }
+.portrait-evidence strong { color: var(--role-paper); white-space: nowrap; }
 .role-title[data-typing] .role-words { animation: role-letters .71s steps(7, end) both; }
 .role-title[data-typing]::after {
   content: "";
@@ -251,39 +299,43 @@
   .hero-role-english { font: 550 clamp(.65rem, 2.8vw, .78rem)/1.32 var(--body-font); }
   .identity-print {
     --print-width: min(85vw, 23rem);
+    --role-label-size: clamp(3rem, 15vw, 6.1rem);
+    --role-subtitle-size: clamp(1.35rem, 7vw, 2.55rem);
     width: min(100%, 36rem);
-    margin-top: .85rem;
+    margin-top: 1.2rem;
+    padding-block-start: clamp(5.2rem, 24vw, 10rem);
   }
   .portrait-stage { height: calc(var(--print-width) * 1.165); }
   .marginalia { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   .portrait-roles {
-    position: relative;
-    inset: auto;
+    position: static;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    gap: .25rem .55rem;
-    margin-top: -.13rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(.65rem, 3vw, 1.25rem);
   }
-  .portrait-role { display: contents; }
-  .role-select { grid-row: 1; justify-self: start; gap: .16rem; padding: .15rem 0 .35rem; }
-  .coder-role .role-select { justify-self: end; }
-  .professor-role .role-label { font-size: clamp(1.03rem, 4.12vw, 1.32rem); }
-  .coder-role .role-label { font-size: clamp(.94rem, 3.8vw, 1.15rem); }
-  .role-title { font-size: clamp(1rem, 4.55vw, 1.52rem); letter-spacing: -.025em; }
+  .portrait-role { position: static; display: contents; }
+  /* Keep the controls at the portrait's top corners and the supporting text in flow. */
+  .role-select {
+    position: absolute;
+    z-index: 2;
+    inset: -1.625rem auto auto 0;
+    gap: .22rem;
+    width: 48%;
+    padding: .15rem 0 .35rem;
+    filter: drop-shadow(0 1px 2px #080d25) drop-shadow(0 0 3px #080d25);
+  }
+  .coder-role .role-select { left: auto; right: 0; }
+  .role-subtitle { line-height: 1.06; }
+  .role-title { font-size: clamp(.9rem, 3.85vw, 1.12rem); }
   .portrait-evidence, .coder-role .portrait-evidence {
-    grid-area: 2 / 1 / auto / -1;
-    justify-self: center;
-    min-height: 3.85rem;
-    max-width: 28rem;
-    margin: .25rem 0 0;
+    min-width: 0;
+    max-width: none;
+    margin: .55rem 0 0;
     padding-top: .15rem;
     font-size: .82rem;
     line-height: 1.58;
-    text-align: center;
-    align-self: start;
   }
-  .identity-print:not([data-portrait-ready]) #coder-evidence { grid-row: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,10 +345,11 @@
   .role-title[data-typing]::after { content: none; }
 }
 @media (forced-colors: active) {
-  .role-select { opacity: 1; }
+  .role-select { filter: none; }
   .hero-name, .hero-role-name .hero-role-term { color: CanvasText; background: none; }
   .hero-name::after { content: none; }
-  .role-label, .role-words, .portrait-evidence strong { color: CanvasText; background: none; }
+  .role-label, .role-subtitle, .role-title, .portrait-evidence { opacity: 1; }
+  .role-label, .role-subtitle, .role-words, .portrait-evidence, .portrait-evidence strong { color: CanvasText; background: none; }
   .role-title[data-typing]::after { background: CanvasText; }
   .type-paper, .silver-letters { forced-color-adjust: none; }
 }

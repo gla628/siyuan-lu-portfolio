@@ -110,8 +110,8 @@
     set(stage, 'glyph-shift', (-bias * travel * .35).toFixed(2) + 'px');
     set(stage, 'teacher-lines', (.64 + left * .36 - right * .57).toFixed(3));
     set(stage, 'developer-lines', (.64 + right * .36 - left * .57).toFixed(3));
-    set(figure, 'professor-opacity', (1 - right * .27).toFixed(3));
-    set(figure, 'coder-opacity', (1 - left * .27).toFixed(3));
+    set(figure, 'professor-emphasis', ((1 - bias) / 2).toFixed(3));
+    set(figure, 'coder-emphasis', ((1 + bias) / 2).toFixed(3));
 
     // Follow the visible seam. Separate enter and leave thresholds avoid flicker at center.
     let next = 'balanced';
@@ -140,14 +140,14 @@
     frame = shown === target ? 0 : requestAnimationFrame(advance);
   }
 
-  function select(next) {
+  function select(next, immediate = false) {
     target = limit(next, 0, 100);
     const position = Math.round(target);
     stage.setAttribute('aria-valuenow', String(position));
     stage.setAttribute('aria-valuetext', position === 50 ? 'Professor 与 Coder 各半' :
       position <= 33 ? 'Professor，把经验编成课程' :
       position >= 67 ? 'Coder，把流程写成系统' : '双面肖像');
-    if (reduced.matches) {
+    if (immediate || reduced.matches) {
       cancelAnimationFrame(frame);
       frame = 0;
       shown = target;
@@ -164,10 +164,16 @@
   }
 
   function positionAt(x) {
-    const bounds = stage.getBoundingClientRect();
-    const fraction = (x - bounds.left) / bounds.width;
-    if (Math.abs(fraction - .5) < .054) return 50;
-    return limit((fraction - .19) / .62 * 100, 0, 100);
+    const { left, width } = stage.getBoundingClientRect();
+    const offset = x - (left + width / 2);
+    const centerMargin = 8;
+    const outsideCenter = Math.sign(offset) * Math.max(0, Math.abs(offset) - centerMargin);
+    const halfSweep = Math.max(1, portrait.offsetWidth * .2 - centerMargin);
+    return limit(50 + outsideCenter / halfSweep * 50, 0, 100);
+  }
+
+  function swipePosition(x) {
+    return gesture.start + (x - gesture.x) * 100 / gesture.sweep;
   }
 
   figure.addEventListener('pointermove', event => {
@@ -180,7 +186,11 @@
   });
 
   stage.addEventListener('pointerdown', event => {
-    if (event.isPrimary) gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null };
+    if (!event.isPrimary) return;
+    gesture = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, axis: null,
+      start: target, sweep: limit(portrait.offsetWidth * .28, 72, 112)
+    };
   });
   stage.addEventListener('pointermove', event => {
     if (event.pointerType !== 'touch' || gesture?.id !== event.pointerId) return;
@@ -190,11 +200,12 @@
       gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       if (gesture.axis === 'x') stage.setPointerCapture(event.pointerId);
     }
-    if (gesture.axis === 'x') select(positionAt(event.clientX));
+    if (gesture.axis === 'x') select(swipePosition(event.clientX), true);
   });
   stage.addEventListener('pointerup', event => {
     if (gesture?.id !== event.pointerId) return;
-    if (gesture.axis !== 'y') commit(positionAt(event.clientX));
+    if (gesture.axis === 'x') commit(swipePosition(event.clientX));
+    else if (!gesture.axis) commit(positionAt(event.clientX));
     gesture = null;
   });
   stage.addEventListener('pointercancel', () => { gesture = null; select(resting); });

@@ -361,8 +361,6 @@ html[data-assembly="boot"] { scroll-behavior: auto; }
 .university-code { color: #c5caff; font-size: .75rem; font-variant-numeric: tabular-nums; }
 .university-node strong .university-code { margin-inline-end: .27rem; }
 .university-supervisor, .university-feishu { justify-self: center; width: min(100%, 17rem); text-align: center; }
-.university-evidence { display: flex; gap: .4rem 1.15rem; flex-wrap: wrap; margin-top: .58rem; }
-.university-evidence a { display: inline-flex; align-items: center; min-height: 2.25rem; border-radius: .25rem; cursor: zoom-in; }
 .university-return {
   position: absolute;
   z-index: 1;

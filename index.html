@@ -9,64 +9,170 @@
     <title>鲁思远的印象空间</title>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/noto-sc.woff2?v=5" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/workroom-display.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=26">
-    <link rel="stylesheet" href="home.css?v=15">
-    <link rel="stylesheet" href="portrait.css?v=4">
+    <link rel="preload" as="font" type="font/woff2" href="assets/type/anton-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/type/instrument-serif-italic-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=28">
+    <link rel="stylesheet" href="home.css?v=16">
+    <link rel="stylesheet" href="portrait.css?v=12">
     <link rel="stylesheet" href="portrait-masks.css?v=1">
+    <link rel="stylesheet" href="brand-intro.css?v=7">
     <script>
+      const siteMusicVolume = .10;
+
       const claimAssembly = (() => {
         const root = document.documentElement;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        if (reduced.matches || document.hidden ||
-          performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return () => false;
-        const listeners = new AbortController();
-        const { signal } = listeners;
-        root.dataset.assembly = 'boot';
-        const timer = setTimeout(revealContent, 1250);
-        function revealContent() {
-          if (!root.hasAttribute('data-assembly')) return;
-          delete root.dataset.assembly;
-          document.dispatchEvent(new Event('assemblyfallback'));
+        const restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        function arm() {
+          if (reduced.matches || document.hidden || restoring) return () => false;
+          const listeners = new AbortController();
+          const { signal } = listeners;
+          root.dataset.assembly = 'boot';
+          const timer = setTimeout(revealContent, 1250);
+          function revealContent() {
+            if (!root.hasAttribute('data-assembly')) return;
+            delete root.dataset.assembly;
+            document.dispatchEvent(new Event('assemblyfallback'));
+          }
+          function release() {
+            clearTimeout(timer);
+            listeners.abort();
+            revealContent();
+          }
+          document.addEventListener('click', release, { capture: true, signal });
+          document.addEventListener('keydown', release, { capture: true, signal });
+          document.addEventListener('visibilitychange', () => { if (document.hidden) release(); }, { signal });
+          reduced.addEventListener('change', () => { if (reduced.matches) release(); }, { signal });
+          return () => {
+            if (signal.aborted) return false;
+            const mode = root.dataset.assembly === 'boot' ? 'full' : 'signature';
+            clearTimeout(timer);
+            listeners.abort();
+            return mode;
+          };
         }
-        function release() {
-          clearTimeout(timer);
-          listeners.abort();
-          revealContent();
-        }
-        document.addEventListener('click', release, { capture: true, signal });
-        document.addEventListener('keydown', release, { capture: true, signal });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) release(); }, { signal });
-        reduced.addEventListener('change', () => { if (reduced.matches) release(); }, { signal });
-        return () => {
-          if (signal.aborted) return false;
-          const mode = root.dataset.assembly === 'boot' ? 'full' : 'signature';
-          clearTimeout(timer);
-          listeners.abort();
-          return mode;
-        };
+
+        const atHome = !location.hash || location.hash === '#top';
+        if (!atHome || restoring || typeof window.HTMLDialogElement?.prototype.showModal !== 'function') return arm();
+        root.dataset.brandEntry = 'waiting';
+        let claim = () => false;
+        document.addEventListener('portfolio-entering', () => { claim = arm(); }, { once: true });
+        return () => claim();
       })();
     </script>
-    <script src="motion.js?v=16" defer></script>
+    <script src="motion.js?v=18" defer></script>
+    <script src="brand-intro.js?v=6" defer></script>
     <script src="sound-waveform.js?v=1" defer></script>
-    <script src="sound.js?v=5" defer></script>
-    <script src="workflow.js?v=17" defer></script>
+    <script src="sound.js?v=8" defer></script>
+    <script src="workflow.js?v=18" defer></script>
     <script src="demo.js?v=5" defer></script>
     <script src="samples.js?v=10" defer></script>
     <link rel="stylesheet" href="films.css?v=5">
     <script src="films.js?v=9" defer></script>
-    <script src="opening.js?v=18" defer></script>
-    <script src="portrait.js?v=1" defer></script>
+    <script src="opening.js?v=22" defer></script>
+    <script src="portrait.js?v=3" defer></script>
   </head>
   <body id="top">
+    <audio id="site-bgm" src="assets/audio/portfolio-bgm.m4a?v=2" preload="metadata" loop hidden></audio>
+    <audio id="brand-intro-audio" src="assets/audio/brand-intro.wav" preload="auto" hidden></audio>
+    <audio data-sound-cue="assemble" src="assets/audio/tile-seat.wav" preload="auto" hidden></audio>
+    <audio data-sound-cue="branch" src="assets/audio/confirm.wav" preload="auto" hidden></audio>
+    <audio data-sound-cue="choose" src="assets/audio/button.wav" preload="auto" hidden></audio>
+    <dialog class="brand-intro" data-brand-intro data-ambient="violet" aria-labelledby="intro-brand-name">
+      <canvas class="intro-stars" data-sky aria-hidden="true"></canvas>
+      <div class="intro-visual">
+        <div class="intro-board" aria-hidden="true">
+          <canvas class="intro-board-art" data-intro-art></canvas>
+        </div>
+        <h2 class="intro-wordmark" id="intro-brand-name" aria-label="弈先 AI">
+          <canvas class="intro-wordmark-art" data-intro-wordmark aria-hidden="true"></canvas>
+          <span class="intro-wordmark-fallback" aria-hidden="true">弈先AI</span>
+        </h2>
+      </div>
+      <img src="assets/brand/original-mark.png" width="1774" height="887" alt="" data-intro-mark-source decoding="async" hidden>
+      <button type="button" class="intro-start" autofocus><canvas class="intro-button-stone" data-intro-button-stone width="52" height="52" aria-hidden="true"></canvas><span>点此进入作品集</span></button>
+    </dialog>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        if (root.dataset.brandEntry !== 'waiting') return;
+        const intro = document.querySelector('[data-brand-intro]');
+        const start = intro.querySelector('.intro-start');
+        const music = document.getElementById('site-bgm');
+        const cue = document.getElementById('brand-intro-audio');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let finishTimer;
+
+        function enterPortfolio() {
+          root.dataset.brandEntry = 'entered';
+          intro.close();
+          document.getElementById('main')?.focus({ preventScroll: true });
+          document.dispatchEvent(new Event('portfolio-entered'));
+        }
+
+        function leaveIntro() {
+          if (root.dataset.brandEntry !== 'playing') return;
+          clearTimeout(finishTimer);
+          root.dataset.brandEntry = 'leaving';
+          document.dispatchEvent(new Event('portfolio-entering'));
+          if (reduced.matches || typeof intro.animate !== 'function') {
+            cue.pause();
+            enterPortfolio();
+            return;
+          }
+          intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 440, easing: 'cubic-bezier(.45, 0, .68, 1)', fill: 'forwards',
+          }).finished.then(enterPortfolio, enterPortfolio);
+        }
+
+        intro.addEventListener('cancel', event => event.preventDefault());
+        start.addEventListener('click', event => {
+          if (!event.isTrusted || root.dataset.brandEntry !== 'waiting') return;
+          root.dataset.brandEntry = 'playing';
+          start.setAttribute('aria-disabled', 'true');
+          if (music) {
+            music.volume = siteMusicVolume;
+            music.play().catch(error => {
+              if (error.name === 'AbortError') return;
+              music.dataset.entryAudio = 'blocked';
+              music.dispatchEvent(new Event('entry-audio-blocked'));
+            });
+          }
+          if (reduced.matches || !intro.hasAttribute('data-brand-art')) {
+            document.querySelector('audio[data-sound-cue="choose"]')?.play().catch(() => {});
+            leaveIntro();
+            return;
+          }
+
+          function beginSequence() {
+            if (!loadTimer) return;
+            clearTimeout(loadTimer);
+            loadTimer = 0;
+            intro.addEventListener('brand-intro-finished', leaveIntro, { once: true });
+            finishTimer = setTimeout(leaveIntro, 3000);
+            intro.dispatchEvent(new CustomEvent('brand-intro-start', { detail: cue.currentTime }));
+          }
+
+          let loadTimer = setTimeout(() => {
+            cue.pause();
+            beginSequence();
+          }, 900);
+          cue.volume = .65;
+          cue.play().then(beginSequence, beginSequence);
+        });
+        try { intro.showModal(); }
+        catch { enterPortfolio(); }
+      })();
+    </script>
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-header home-header">
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="鲁思远的印象空间，返回首页顶部"><span class="brand-home-icon" aria-hidden="true" data-build="panel"></span><span class="brand-name" data-build="text">鲁思远的印象空间</span></a>
         <nav aria-label="主要导航">
           <a href="#capabilities"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">01</span><span class="nav-chinese" data-build="text">能力</span></span><span class="nav-english" lang="en" data-build="text">Skills</span></a>
-          <a href="#projects"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">02</span><span class="nav-chinese" data-build="text">项目</span></span><span class="nav-english" lang="en" data-build="text">Projects</span></a>
-          <a href="#experience"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">03</span><span class="nav-chinese" data-build="text">经历</span></span><span class="nav-english" lang="en" data-build="text">Experience</span></a>
-          <a href="#films"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">04</span><span class="nav-chinese" data-build="text">影像</span></span><span class="nav-english" lang="en" data-build="text">Films</span></a>
+          <a href="#experience"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">02</span><span class="nav-chinese" data-build="text">经历</span></span><span class="nav-english" lang="en" data-build="text">Experience</span></a>
+          <a href="#projects"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">03</span><span class="nav-chinese" data-build="text">项目</span></span><span class="nav-english" lang="en" data-build="text">Projects</span></a>
+          <a href="#films"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">04</span><span class="nav-chinese" data-build="text">作品</span></span><span class="nav-english" lang="en" data-build="text">Works</span></a>
         </nav>
         <button class="site-sound" type="button" aria-label="网页声音" aria-pressed="false" data-site-sound hidden>
           <span class="sound-record" aria-hidden="true"><span class="sound-vinyl"></span><span class="sound-center"></span></span>
@@ -78,12 +184,7 @@
       </div>
     </header>
 
-    <audio id="site-bgm" src="assets/audio/portfolio-bgm.m4a?v=2" preload="metadata" loop hidden></audio>
-    <audio data-sound-cue="assemble" src="assets/audio/tile-seat.wav" preload="auto" hidden></audio>
-    <audio data-sound-cue="branch" src="assets/audio/confirm.wav" preload="auto" hidden></audio>
-    <audio data-sound-cue="choose" src="assets/audio/button.wav" preload="auto" hidden></audio>
-
-    <main id="main">
+    <main id="main" tabindex="-1">
       <div class="opening-layer" data-opening-layer aria-hidden="true" hidden><canvas class="opening-guides"></canvas></div>
       <div class="home-field" id="home-ambient" data-ambient="violet">
         <canvas class="ambient-sky" data-sky aria-hidden="true"></canvas>
@@ -113,17 +214,19 @@
               <figcaption class="portrait-roles">
                 <div class="portrait-role professor-role">
                   <button type="button" class="role-select" data-portrait-pick="professor" aria-pressed="false" aria-controls="professor-evidence" disabled>
-                    <span class="role-label" lang="en" data-build="text">Professor</span>
+                    <span class="role-label" lang="en" data-build="text"><span class="role-label-text">Professor</span></span>
+                    <span class="role-subtitle" lang="en" data-build="text"><span class="role-subtitle-text">Course design</span></span>
                     <span class="role-title" data-build="text"><span class="role-words">把经验编成课程</span></span>
                   </button>
-                  <p class="portrait-evidence" id="professor-evidence">在字节跳动，我把审核规则做成案例和仿真练习，累计带教 <strong><span class="data-value">800</span> 余人</strong>。</p>
+                  <p class="portrait-evidence" id="professor-evidence" data-build="text">在字节跳动，我把审核规则做成案例和仿真练习，累计带教 <strong><span class="data-value">800</span> 余人</strong>。</p>
                 </div>
                 <div class="portrait-role coder-role">
                   <button type="button" class="role-select" data-portrait-pick="coder" aria-pressed="false" aria-controls="coder-evidence" disabled>
-                    <span class="role-label" lang="en" data-build="text">Coder</span>
+                    <span class="role-label" lang="en" data-build="text"><span class="role-label-text">&lt;coder&gt;</span></span>
+                    <span class="role-subtitle" lang="en" data-build="text"><span class="role-subtitle-text">Agent workflows</span></span>
                     <span class="role-title" data-build="text"><span class="role-words">把流程写成系统</span></span>
                   </button>
-                  <p class="portrait-evidence" id="coder-evidence">我把讲解片制作编成 <strong><span class="data-value">8</span> 步工作流</strong>，在套结构和写稿时复用同一个审稿 Skill。</p>
+                  <p class="portrait-evidence" id="coder-evidence" data-build="text">我把讲解片制作编成 <strong><span class="data-value">8</span> 步工作流</strong>，在套结构和写稿时复用同一个审稿 Skill。</p>
                 </div>
               </figcaption>
             </figure>
@@ -201,13 +304,86 @@
                   </div>
                 </figure>
               </section>
+            </div>
+          </section>
 
-              <section class="capability-section projects-section" id="projects" aria-labelledby="projects-title">
+          <section class="career-chapter" id="experience" aria-labelledby="experience-title">
+            <div class="orbital-traces" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="container">
+              <header class="chapter-heading" data-reveal>
+                <div><h2 id="experience-title" data-build="text">过往经历<span class="heading-english" lang="en">Experience</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <p data-build="text">从新人带教到抖音质量管理，<strong>我负责把复杂规则变成一线团队能执行、能检查的标准。</strong></p>
+              </header>
+
+              <div class="career-body">
+                <div class="career-watermark" aria-hidden="true">
+                  <div class="career-watermark-art">
+                    <img src="assets/bytedance-experience.svg" alt="" decoding="async">
+                    <img class="career-watermark-outline" src="assets/bytedance-watermark-outline.svg" alt="" decoding="async">
+                  </div>
+                </div>
+                <article class="career-entry quality-entry" data-reveal>
+                  <header class="career-role">
+                    <p class="role-employer" data-build="text">字节跳动</p>
+                    <p class="role-period" data-build="text">2023—2025</p>
+                    <h3 data-build="text">抖音标准与质量管理</h3>
+                  </header>
+                  <div class="career-work">
+                    <h4 data-build="text">让一线在热点发生当天拿到执行口径</h4>
+                    <p data-build="text">我维护抖音中视频热点监控与响应流程，把事件中的风险判断写成动态审核标准。与产品、策略和运营迭代标准，推动一线执行，并配合相关部门开展风险内容治理。通过数据监控追踪漏放和执行偏差，联动一线优化审核模板与 SOP，再复查质量结果。</p>
+                    <dl class="quality-metrics" data-build="panel">
+                      <div><dt data-build="text">制定热点审核标准</dt><dd data-build="text">60<span>+ 条</span></dd></div>
+                      <div><dt data-build="text">热点响应</dt><dd data-build="text">T+0</dd></div>
+                      <div><dt data-build="text">任内负责范围的最高级风险（P0）漏放</dt><dd data-build="text">0<span> 起</span></dd></div>
+                    </dl>
+                  </div>
+                </article>
+
+                <article class="career-entry training-entry" data-reveal>
+                  <header class="career-role">
+                    <p class="role-employer" data-build="text">字节跳动</p>
+                    <p class="role-period" data-build="text">2020—2023</p>
+                    <h3 data-build="text">新训教练组</h3>
+                    <ul class="role-awards" aria-label="新训教练组获奖">
+                      <li data-build="text">2023 年 CQC 团队月度个人特殊贡献奖</li>
+                      <li data-build="text">2023 年度优秀教练奖</li>
+                    </ul>
+                  </header>
+                  <div class="career-work">
+                    <h4 data-build="text">把审核规则变成能练、能测的训练任务</h4>
+                    <p data-build="text">我按抖音和西瓜视频的审核标准设计新训流程，将标准培训、重点风险案例、考试、仿真和实操带教接起来，累计带教覆盖 <strong>800+ 人</strong>。</p>
+                    <div class="career-note">
+                      <h5 data-build="text">抖音中视频跨团队专项</h5>
+                      <p data-build="text">按 CQC 项目规划，协同产品、策略、运营、标准、研发和审核团队制定并落地差异化治理流程。与策略和研发改进审核页面模板，推动解决 <strong>20+ 个问题案例</strong>。协同抖音和西瓜视频标准团队对齐审核口径，优化 <strong>30+ 条标准</strong>。</p>
+                    </div>
+                    <section class="career-note training-reform" aria-labelledby="training-reform-title">
+                      <h5 id="training-reform-title" data-build="text">CQC 新训体系改造</h5>
+                      <p data-build="text">量化 <strong>260+ 条审核规则</strong>的权重，按风险优先级更新培训材料和案例题库。</p>
+                      <figure class="duration-chart" data-reveal data-build="panel">
+                        <figcaption><span data-build="text">单项新训交付周期</span><strong data-build="text">缩短 35%</strong></figcaption>
+                        <div class="duration-row"><span data-build="text">改造前</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">60 天</b></div>
+                        <div class="duration-row duration-after"><span data-build="text">改造后</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">39 天</b></div>
+                        <p data-build="text">每期缩短 <strong class="data-value">21 天</strong>。本项目覆盖约 <strong class="data-value">400 人</strong>，交付达成率 <strong class="data-value">100%</strong>。</p>
+                      </figure>
+                    </section>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="work-chapter" id="projects" aria-labelledby="projects-chapter-title">
+            <div class="container">
+              <header class="chapter-heading">
+                <div><h2 id="projects-chapter-title" data-build="text">项目<span class="heading-english" lang="en">Projects</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+              </header>
+
+              <section class="capability-section projects-section" aria-labelledby="projects-title">
                 <h3 class="capability-title" id="projects-title" data-build="text">智能体设计与搭建</h3>
                 <p class="capability-description" data-build="text">我搭建了面向课程教学、投研和图文生产的智能体系统。</p>
                 <article class="university-case" id="codex-university" aria-labelledby="university-title">
                   <header class="university-header">
-                    <h4 id="university-title" data-build="text">Codex 大学<span class="heading-english" lang="en">Codex University</span></h4>
+                    <h4 id="university-title" data-build="text">Agent个人大学<span class="heading-english" lang="en">Agent-Powered Personal University</span></h4>
                     <p data-build="text">我用一个 Supervisor 调度三间长期课程教室，让课堂进度接到下一次排课。</p>
                   </header>
                   <div class="process-map university-map" id="workflow" data-university-map data-university-mode="ready">
@@ -273,10 +449,6 @@
                     </div>
                     <span class="university-return" aria-hidden="true">回传总控</span>
                   </div>
-                  <div class="university-evidence" id="university-proof">
-                    <a class="work-link" href="assets/cases/university-lesson.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" data-capture-title="Codex 大学｜原课件" data-capture-alt="第 9 页原课件，要求进入项目文件夹并核对正文标记" data-build="text">原课件</a>
-                    <a class="work-link" href="assets/cases/university-registration.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" data-capture-title="Codex 大学｜飞书完成记录" data-capture-alt="飞书课表记录，文件放在哪里，已完成" data-build="text">飞书完成记录</a>
-                  </div>
                 </article>
 
                 <section class="research-case" id="research-system" aria-labelledby="research-title">
@@ -319,16 +491,16 @@
                   </figure>
 
                   <figure class="observation research-archive" data-capture-title="线索工程与潮汐｜公司研判及跟踪节点节选">
-                    <a class="observation-preview" href="assets/cases/company-handoff.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大公司研判与埃斯顿跟踪节点节选">
-                      <img src="assets/cases/company-handoff.png" width="1584" height="755" loading="lazy" alt="同一事件共研判六家公司，画面节选汇川技术、科德数控和埃斯顿。埃斯顿档案将政策细则和项目清单的后续落地列为待确认。" data-build="image">
+                    <a class="observation-preview" href="assets/cases/company-handoff-redacted.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大脱敏后的公司研判与跟踪节点节选">
+                      <img src="assets/cases/company-handoff-redacted.png" width="1584" height="755" loading="lazy" alt="同一事件共研判六家公司，图中节选三家。公司名称及股票代码已打码。" data-build="image">
                       <span class="observation-caption"><span data-build="text">公司研判表节选 3 家，共 6 家</span><span class="observation-open" data-build="text">放大节选</span></span>
                     </a>
                   </figure>
 
-                  <figure class="observation research-observation" data-capture-title="飞书「3-1｜观测执行」原图">
-                    <a class="observation-preview" href="assets/cases/lead-observation.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大飞书「3-1｜观测执行」原图">
-                      <img src="assets/cases/lead-observation.png" width="3588" height="888" loading="lazy" alt="飞书观测执行原表。修正分保留蓝色渐变数据条，交易价值分带绿色色阶，右侧为各时点累计涨跌幅。" data-build="image">
-                      <span class="observation-caption"><span data-build="text">飞书「3-1｜观测执行」</span><span class="observation-open" data-build="text">放大原图</span></span>
+                  <figure class="observation research-observation" data-capture-title="飞书「3-1｜观测执行」脱敏截图">
+                    <a class="observation-preview" href="assets/cases/lead-observation-redacted.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大脱敏后的飞书观测执行表">
+                      <img src="assets/cases/lead-observation-redacted.png" width="3588" height="888" loading="lazy" alt="飞书观测执行表，个股名称及盘前分析与执行记录已打码。图中可见蓝色渐变数据条与绿色评分色阶。" data-build="image">
+                      <span class="observation-caption"><span data-build="text">飞书「3-1｜观测执行」</span><span class="observation-open" data-build="text">放大截图</span></span>
                     </a>
                   </figure>
 
@@ -414,72 +586,10 @@
             </div>
           </section>
 
-          <section class="career-chapter" id="experience" aria-labelledby="experience-title">
-            <div class="orbital-traces" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="container">
-              <header class="chapter-heading" data-reveal>
-                <div><h2 id="experience-title" data-build="text">过往经历<span class="heading-english" lang="en">Experience</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
-                <p data-build="text">从新人带教到抖音质量管理，<strong>我负责把复杂规则变成一线团队能执行、能检查的标准。</strong></p>
-              </header>
-
-              <div class="career-body">
-                <div class="career-watermark" aria-hidden="true">
-                  <img src="assets/bytedance-experience.svg" alt="" decoding="async">
-                </div>
-                <article class="career-entry quality-entry" data-reveal>
-                  <header class="career-role">
-                    <p class="role-employer" data-build="text">字节跳动</p>
-                    <p class="role-period" data-build="text">2023—2025</p>
-                    <h3 data-build="text">抖音标准与质量管理</h3>
-                  </header>
-                  <div class="career-work">
-                    <h4 data-build="text">让一线在热点发生当天拿到执行口径</h4>
-                    <p data-build="text">我维护抖音中视频热点监控与响应流程，把事件中的风险判断写成动态审核标准。与产品、策略和运营迭代标准，推动一线执行，并配合相关部门开展风险内容治理。通过数据监控追踪漏放和执行偏差，联动一线优化审核模板与 SOP，再复查质量结果。</p>
-                    <dl class="quality-metrics" data-build="panel">
-                      <div><dt data-build="text">制定热点审核标准</dt><dd data-build="text">60<span>+ 条</span></dd></div>
-                      <div><dt data-build="text">热点响应</dt><dd data-build="text">T+0</dd></div>
-                      <div><dt data-build="text">任内负责范围的最高级风险（P0）漏放</dt><dd data-build="text">0<span> 起</span></dd></div>
-                    </dl>
-                  </div>
-                </article>
-
-                <article class="career-entry training-entry" data-reveal>
-                  <header class="career-role">
-                    <p class="role-employer" data-build="text">字节跳动</p>
-                    <p class="role-period" data-build="text">2020—2023</p>
-                    <h3 data-build="text">新训教练组</h3>
-                    <ul class="role-awards" aria-label="新训教练组获奖">
-                      <li data-build="text">2023 年 CQC 团队月度个人特殊贡献奖</li>
-                      <li data-build="text">2023 年度优秀教练奖</li>
-                    </ul>
-                  </header>
-                  <div class="career-work">
-                    <h4 data-build="text">把审核规则变成能练、能测的训练任务</h4>
-                    <p data-build="text">我按抖音和西瓜视频的审核标准设计新训流程，将标准培训、重点风险案例、考试、仿真和实操带教接起来，累计带教覆盖 <strong>800+ 人</strong>。</p>
-                    <div class="career-note">
-                      <h5 data-build="text">抖音中视频跨团队专项</h5>
-                      <p data-build="text">按 CQC 项目规划，协同产品、策略、运营、标准、研发和审核团队制定并落地差异化治理流程。与策略和研发改进审核页面模板，推动解决 <strong>20+ 个问题案例</strong>。协同抖音和西瓜视频标准团队对齐审核口径，优化 <strong>30+ 条标准</strong>。</p>
-                    </div>
-                    <section class="career-note training-reform" aria-labelledby="training-reform-title">
-                      <h5 id="training-reform-title" data-build="text">CQC 新训体系改造</h5>
-                      <p data-build="text">量化 <strong>260+ 条审核规则</strong>的权重，按风险优先级更新培训材料和案例题库。</p>
-                      <figure class="duration-chart" data-reveal data-build="panel">
-                        <figcaption><span data-build="text">单项新训交付周期</span><strong data-build="text">缩短 35%</strong></figcaption>
-                        <div class="duration-row"><span data-build="text">改造前</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">60 天</b></div>
-                        <div class="duration-row duration-after"><span data-build="text">改造后</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">39 天</b></div>
-                        <p data-build="text">每期缩短 <strong class="data-value">21 天</strong>。本项目覆盖约 <strong class="data-value">400 人</strong>，交付达成率 <strong class="data-value">100%</strong>。</p>
-                      </figure>
-                    </section>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </section>
-
           <section class="work-chapter film-gallery" id="films" aria-labelledby="films-title">
             <div class="container">
               <header class="chapter-heading">
-                <div><h2 id="films-title" data-build="text">AI 影像制作<span class="heading-english" lang="en">AI Films</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <div><h2 id="films-title" data-build="text">作品<span class="heading-english" lang="en">Works</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
               <p class="capability-description" data-build="text">以分镜设计统筹角色表演、镜头调度与音画节奏，完成「小弈」系列讲解片与 <strong>4K 像素 MV</strong>《绝对拥有，相对自由》，双模型同题作品《寂寞烟火》在新号发布后 3 天达到 <strong><span class="data-value">20</span> 万播放</strong>。</p>
               <div class="film-layout">

@@ -2,9 +2,11 @@
   'use strict';
 
   const music = document.querySelector('#site-bgm');
+  const introCue = document.querySelector('#brand-intro-audio');
   const video = document.querySelector('#film-player');
   const toggle = document.querySelector('[data-site-sound]');
   if (!music || !video || !toggle) return;
+  const root = document.documentElement;
   const record = toggle.querySelector('.sound-record');
   const status = toggle.querySelector('[data-sound-status]');
   const bars = [...toggle.querySelectorAll('.sound-wave i')];
@@ -12,19 +14,18 @@
   const waveform = typeof portfolioSoundWave === 'undefined' ? null : portfolioSoundWave;
   const levels = waveform && waveform.bands === bars.length ? atob(waveform.data) : '';
 
-  const preferenceKey = 'siyuan-portfolio-sound';
   const mediaTransitionDelay = 175;
   const effects = new Map([...document.querySelectorAll('audio[data-sound-cue]')].map(audio => [audio.dataset.soundCue, audio]));
   const gains = { assemble: .11, branch: .12, choose: .15 };
   const spacing = { assemble: 850, branch: 460, choose: 190 };
   const lastCue = new Map();
-  let enabled = preference() !== 'off';
-  let needsGesture = false;
+  let enabled = true;
+  let needsGesture = music.dataset.entryAudio === 'blocked';
   let usedVideoControl = false;
   let present = true;
-  let playing = false;
+  let playing = !music.paused && music.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
   // performance.now() is measured from this navigation's time origin.
-  let initialPlayAt = 1300;
+  let initialPlayAt = root.hasAttribute('data-brand-entry') ? 0 : 1300;
   let playbackPointer;
   let waveFrame = 0;
   let request;
@@ -32,16 +33,11 @@
   let resumeAt = 0;
   let currentCue;
 
-  music.volume = .10;
+  music.volume = siteMusicVolume;
   for (const [kind, audio] of effects) audio.volume = gains[kind];
 
-  function preference() {
-    try { return localStorage.getItem(preferenceKey); }
-    catch { return null; }
-  }
-
   function mayPlay() {
-    return enabled && present && !document.hidden && (video.paused || video.ended);
+    return root.dataset.brandEntry !== 'waiting' && enabled && present && !document.hidden && (video.paused || video.ended);
   }
 
   function elapsed(seconds) {
@@ -103,6 +99,7 @@
     clearTimeout(playTimer);
     request = undefined;
     if (!music.paused) music.pause();
+    if (introCue && !introCue.paused) introCue.pause();
     playing = false;
     for (const audio of effects.values()) if (!audio.paused) audio.pause();
     currentCue = undefined;
@@ -189,6 +186,7 @@
   }
 
   function activate(event) {
+    if (root.dataset.brandEntry && root.dataset.brandEntry !== 'entered') return;
     if (!event.isTrusted || !enabled || toggle.contains(event.target)) return;
     if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
     if (event.type === 'keydown' && (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
@@ -213,8 +211,6 @@
     if (initialPlayAt || needsGesture) resumeAt = 0;
     initialPlayAt = 0;
     needsGesture = false;
-    try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
-    catch { /* The switch still applies for this document. */ }
     paintSwitch();
     syncMusic();
   });
@@ -231,6 +227,10 @@
     silence();
   });
   for (const type of ['pause', 'ended', 'emptied']) video.addEventListener(type, releaseVideo);
+  music.addEventListener('entry-audio-blocked', () => {
+    needsGesture = true;
+    paintSwitch();
+  });
   music.addEventListener('play', () => { if (!mayPlay()) silence(); });
   music.addEventListener('playing', () => { playing = mayPlay(); paintSwitch(); });
   for (const type of ['pause', 'waiting', 'ended', 'emptied', 'error']) {
@@ -254,14 +254,6 @@
   });
   window.addEventListener('pageshow', () => {
     present = true;
-    const saved = preference();
-    if (saved !== null) enabled = saved !== 'off';
-    paintSwitch();
-    syncMusic();
-  });
-  window.addEventListener('storage', event => {
-    if (event.key !== preferenceKey) return;
-    enabled = event.newValue !== 'off';
     paintSwitch();
     syncMusic();
   });
