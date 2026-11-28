@@ -515,10 +515,16 @@
   }
 
   try {
-    if (!claimAssembly()) return;
+    const mode = claimAssembly();
+    if (!mode) return;
     const anchor = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    initial = (!anchor || anchor === document.body) && scroll <= 8;
-    if (initial) root.setAttribute('data-opening-active', '');
+    const atTop = (!anchor || anchor === document.body) && scroll <= 8;
+    initial = mode === 'full' && atTop;
+    if (mode === 'signature') {
+      if (!atTop) return;
+      // The page is already readable. Only the subtitle needs to enter late.
+      for (const job of jobs) if (!job.typewriter) complete(job);
+    } else if (initial) root.setAttribute('data-opening-active', '');
     else {
       if (anchor && anchor !== document.body) anchor.scrollIntoView({ behavior: 'instant', block: 'start' });
       for (const job of jobs) if (job.header || job.element.closest('.hero-identity')) complete(job);

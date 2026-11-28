@@ -22,22 +22,27 @@
         const listeners = new AbortController();
         const { signal } = listeners;
         root.dataset.assembly = 'boot';
-        const timer = setTimeout(release, 1250);
+        const timer = setTimeout(revealContent, 1250);
+        function revealContent() {
+          if (!root.hasAttribute('data-assembly')) return;
+          delete root.dataset.assembly;
+          document.dispatchEvent(new Event('assemblyfallback'));
+        }
         function release() {
           clearTimeout(timer);
           listeners.abort();
-          delete root.dataset.assembly;
-          document.dispatchEvent(new Event('assemblyfallback'));
+          revealContent();
         }
         document.addEventListener('click', release, { capture: true, signal });
         document.addEventListener('keydown', release, { capture: true, signal });
         document.addEventListener('visibilitychange', () => { if (document.hidden) release(); }, { signal });
         reduced.addEventListener('change', () => { if (reduced.matches) release(); }, { signal });
         return () => {
-          if (root.dataset.assembly !== 'boot') return false;
+          if (signal.aborted) return false;
+          const mode = root.dataset.assembly === 'boot' ? 'full' : 'signature';
           clearTimeout(timer);
           listeners.abort();
-          return true;
+          return mode;
         };
       })();
     </script>
@@ -49,7 +54,7 @@
     <script src="samples.js?v=10" defer></script>
     <link rel="stylesheet" href="films.css?v=5">
     <script src="films.js?v=9" defer></script>
-    <script src="opening.js?v=17" defer></script>
+    <script src="opening.js?v=18" defer></script>
     <script src="portrait.js?v=1" defer></script>
   </head>
   <body id="top">
