@@ -1,0 +1,220 @@
+.research-diagram {
+  padding: .9rem clamp(1.3rem, 3.2vw, 3.2rem) 1.18rem;
+  border: 0;
+  background: none;
+}
+.research-diagram [data-research-layer="lead"], .research-diagram [data-research-theme="lead"] {
+  --sheet-ink: #a6d0ff;
+  --sheet-rgb: 126 187 255;
+  --sheet-depth-order: 1;
+}
+.research-diagram [data-research-layer="market"], .research-diagram [data-research-theme="market"] {
+  --sheet-ink: #d1bdff;
+  --sheet-rgb: 184 153 255;
+  --sheet-depth-order: 0;
+  --sheet-offset: -1rem;
+}
+.research-diagram [data-research-layer="tide"], .research-diagram [data-research-theme="tide"] {
+  --sheet-ink: #90e8d4;
+  --sheet-rgb: 106 227 202;
+  --sheet-depth-order: -1;
+  --sheet-offset: 1.9rem;
+}
+.research-diagram-toolbar[hidden] { display: none; }
+.research-diagram-toolbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .24rem 1rem;
+  margin-bottom: .9rem;
+}
+.research-layer-selectors { display: flex; flex-wrap: wrap; gap: .22rem .8rem; }
+.research-layer-selectors button {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  min-height: 2.76rem;
+  padding: .32rem .35rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: #dce7fb;
+  font-size: .88rem;
+  font-weight: 620;
+}
+.research-layer-selectors button::before {
+  content: "";
+  width: .39rem;
+  height: .39rem;
+  border: 1px solid var(--sheet-ink);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.research-layer-selectors button:is(:hover, [aria-pressed="true"]) { border-color: var(--sheet-ink); }
+.research-layer-selectors button[aria-pressed="true"]::before { background: var(--sheet-ink); box-shadow: 0 0 .62rem var(--sheet-ink); }
+.research-playback-toggle {
+  min-width: 3.25rem;
+  min-height: 2rem;
+  padding: .2rem .62rem;
+  border: 1px solid #849ec969;
+  border-radius: .35rem;
+  background: linear-gradient(90deg, #385578 var(--play-progress, 0%), #1a2847 var(--play-progress, 0%));
+  color: #eef5ff;
+  font: inherit;
+  font-size: .77rem;
+}
+.research-playback-toggle:is(:hover, :focus-visible) { border-color: #a1cdff; }
+
+.research-diagram-stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-block-size: var(--play-stage-height, 0);
+  isolation: isolate;
+  perspective: 1550px;
+  --camera-pitch: 44deg;
+  --camera-turn: -6.5deg;
+  --camera-rise: -1.1rem;
+  --camera-shrink: .18;
+  --sheet-spacing: 6.35rem;
+}
+.research-diagram-links { position: absolute; z-index: 2; inset: 0 -.68rem; width: calc(100% + 1.36rem); height: 100%; pointer-events: none; }
+.research-deck {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  gap: 1.08rem clamp(1.1rem, 2.45vw, 2rem);
+  transform:
+    translateY(calc(var(--spread, 0) * var(--camera-rise)))
+    scale(calc(1 - var(--spread, 0) * var(--camera-shrink) + var(--framing, 0) * .04))
+    rotateX(calc(var(--spread, 0) * var(--camera-pitch) - var(--framing, 0) * 9deg))
+    rotateZ(calc(var(--spread, 0) * var(--camera-turn)));
+  transform-style: preserve-3d;
+}
+.research-sheet {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  pointer-events: none;
+  transform: translate3d(calc(var(--spread, 0) * var(--sheet-offset, 0rem)), 0, calc(var(--sheet-depth-order) * var(--spread, 0) * var(--sheet-spacing)));
+}
+.research-sheet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.52rem -.66rem;
+  border: 1px solid rgb(var(--sheet-rgb) / .62);
+  border-radius: .32rem;
+  background:
+    repeating-linear-gradient(0deg, rgb(var(--sheet-rgb) / .09) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgb(var(--sheet-rgb) / .09) 0 1px, transparent 1px 26px),
+    linear-gradient(135deg, rgb(var(--sheet-rgb) / .085), rgb(11 19 41 / .07));
+  box-shadow: 0 .55rem 2.3rem rgb(var(--sheet-rgb) / .13);
+  opacity: var(--spread, 0);
+}
+.research-sheet-label {
+  position: absolute;
+  z-index: 1;
+  inset: -.92rem auto auto .25rem;
+  padding: .1rem .42rem;
+  border: 1px solid rgb(var(--sheet-rgb) / .48);
+  border-radius: .18rem;
+  background: #162341;
+  color: var(--sheet-ink);
+  font-size: .78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  opacity: var(--spread, 0);
+}
+.research-sheet[data-research-layer="market"] .research-sheet-label { inset: auto auto -.94rem .25rem; }
+.research-sheet[data-research-layer="tide"] .research-sheet-label { inset: auto .25rem -.94rem auto; }
+.research-diagram[data-focus] .research-sheet:not([data-selected])::before,
+.research-diagram[data-focus] .research-sheet:not([data-selected]) .research-sheet-label { opacity: calc(var(--spread, 0) * .23); }
+.research-diagram[data-focus] .research-sheet:not([data-selected]) > .process-node:not(.research-decision) { opacity: .19; }
+.research-sheet > .process-node {
+  position: relative;
+  gap: .24rem;
+  padding: .68rem .8rem;
+  pointer-events: auto;
+  transition: opacity .32s ease, border-color .17s ease, background-color .17s ease, box-shadow .17s ease;
+}
+.research-sheet > .process-node[data-reached]:not([data-research-active], [data-research-linked]) { --node-edge: rgb(var(--sheet-rgb) / .6); }
+.research-sheet .research-code { color: var(--sheet-ink); }
+.research-sheet [data-research-node="extract"] { grid-area: 1 / 1 / auto / span 2; }
+.research-sheet [data-research-node="refine"] { grid-area: 1 / 3 / auto / span 2; }
+.research-sheet [data-research-node="score"] { grid-area: 1 / 5 / auto / span 2; }
+.research-sheet [data-research-node="value-map"] { grid-area: 2 / 5 / auto / span 2; }
+.research-sheet [data-research-node="sector-rank"] { grid-area: 2 / 3 / auto / span 2; }
+.research-sheet [data-research-node="stock-map"] { grid-area: 2 / 1 / auto / span 2; }
+.research-sheet [data-research-node="valuation"] { grid-area: 3 / 3 / auto / span 2; }
+.research-sheet [data-research-node="market-a"] { grid-area: 3 / 1; }
+.research-sheet [data-research-node="market-b"] { grid-area: 3 / 2; }
+.research-sheet [data-research-node="market-c"] { grid-area: 4 / 1 / auto / span 2; }
+.research-sheet [data-research-node="decision"] { grid-area: 4 / 3 / auto / span 2; }
+.research-sheet [data-research-node="tide"] { grid-area: 4 / 5 / auto / span 2; }
+.research-node-port { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+@media (min-width: 54.01rem) and (max-height: 48rem) {
+  .research-diagram { padding-block: .64rem .8rem; }
+  .research-diagram-toolbar { margin-bottom: .58rem; }
+  .research-layer-selectors button { min-height: 2.4rem; }
+}
+
+@media (max-width: 54rem) {
+  .research-diagram { padding: .7rem 1.18rem 1.2rem; }
+  .research-diagram-toolbar { gap: .24rem; }
+  .research-layer-selectors { gap: .2rem .54rem; }
+  .research-layer-selectors button { min-height: 2.3rem; font-size: .83rem; }
+  .research-diagram-stage { --camera-pitch: 26deg; --camera-turn: -2deg; --camera-rise: 0rem; --camera-shrink: .16; --sheet-spacing: 3.25rem; }
+  .research-diagram [data-research-layer="market"] { --sheet-offset: -.4rem; }
+  .research-diagram [data-research-layer="tide"] { --sheet-offset: .48rem; }
+  .research-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(8, auto); gap: .85rem .8rem; }
+  .research-sheet > .process-node { padding: .5rem .64rem; }
+  .research-diagram:not([data-focus]) .research-sheet > .process-node:not([aria-pressed="true"]) small { display: none; }
+  .research-diagram:not([data-focus]) .research-sheet > .process-node strong { font-size: .91rem; }
+  .research-sheet [data-research-node="extract"] { grid-area: 1 / 1; }
+  .research-sheet [data-research-node="refine"] { grid-area: 1 / 2; }
+  .research-sheet [data-research-node="score"] { grid-area: 2 / 2; }
+  .research-sheet [data-research-node="value-map"] { grid-area: 2 / 1; }
+  .research-sheet [data-research-node="sector-rank"] { grid-area: 3 / 1; }
+  .research-sheet [data-research-node="stock-map"] { grid-area: 3 / 2; }
+  .research-sheet [data-research-node="valuation"] { grid-area: 4 / 1 / auto / -1; }
+  .research-sheet [data-research-node="market-a"] { grid-area: 5 / 1; }
+  .research-sheet [data-research-node="market-b"] { grid-area: 5 / 2; }
+  .research-sheet [data-research-node="market-c"] { grid-area: 6 / 1 / auto / -1; }
+  .research-sheet [data-research-node="tide"] { grid-area: 7 / 1 / auto / -1; }
+  .research-sheet [data-research-node="decision"] { grid-area: 8 / 1 / auto / -1; }
+  .research-diagram:not([data-focus]) .research-decision { margin-block-start: 2.4rem; }
+  .research-diagram[data-focus="lead"] .research-deck { grid-template-rows: repeat(5, auto); }
+  .research-diagram[data-focus="lead"] [data-research-node="decision"] { grid-row: 5; }
+  .research-diagram[data-focus="market"] .research-deck { grid-template-rows: repeat(3, auto); }
+  .research-diagram[data-focus="market"] :is([data-research-node="market-a"], [data-research-node="market-b"]) { grid-row: 1; }
+  .research-diagram[data-focus="market"] [data-research-node="market-c"] { grid-row: 2; }
+  .research-diagram[data-focus="market"] [data-research-node="decision"] { grid-row: 3; }
+  .research-diagram[data-focus="tide"] .research-deck { grid-template-rows: repeat(2, auto); }
+  .research-diagram[data-focus="tide"] [data-research-node="tide"] { grid-row: 1; }
+  .research-diagram[data-focus="tide"] [data-research-node="decision"] { grid-row: 2; }
+  .research-diagram[data-focus="lead"] :is([data-research-layer="market"],[data-research-layer="tide"]),
+  .research-diagram[data-focus="market"] [data-research-layer="tide"],
+  .research-diagram[data-focus="tide"] [data-research-layer="market"],
+  .research-diagram:is([data-focus="market"], [data-focus="tide"]) [data-research-layer="lead"] > [data-research-node]:not([data-research-node="decision"]) { display: none; }
+
+  .research-diagram:is([data-playback-state="playing"], [data-playback-state="paused"])[data-focus] .research-sheet > .process-node:not(.research-decision) {
+    animation: research-focus-in .35s ease-out both;
+  }
+}
+
+@keyframes research-focus-in { from { opacity: .28; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .research-sheet > .process-node { transition: none; }
+  .research-diagram[data-playback-state][data-focus] .research-sheet > .process-node:not(.research-decision) { animation: none; }
+}

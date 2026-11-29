@@ -7,13 +7,15 @@
     <meta name="theme-color" content="#11182d">
     <meta name="description" content="鲁思远的印象空间。智能体系统、Skill 工作流、培训经历与 AI 影像作品。">
     <title>鲁思远的印象空间</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png">
     <link rel="preload" as="font" type="font/woff2" href="assets/type/noto-sc.woff2?v=5" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/workroom-display.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/anton-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/instrument-serif-italic-latin.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=28">
-    <link rel="stylesheet" href="home.css?v=16">
-    <link rel="stylesheet" href="portrait.css?v=12">
+    <link rel="stylesheet" href="styles.css?v=56">
+    <link rel="stylesheet" href="home.css?v=38">
+    <link rel="stylesheet" href="research-layers.css?v=11">
+    <link rel="stylesheet" href="portrait.css?v=17">
     <link rel="stylesheet" href="portrait-masks.css?v=1">
     <link rel="stylesheet" href="brand-intro.css?v=7">
     <script>
@@ -60,17 +62,19 @@
         return () => claim();
       })();
     </script>
-    <script src="motion.js?v=18" defer></script>
+    <script src="capabilities.js?v=3" defer></script>
+    <script src="motion.js?v=20" defer></script>
     <script src="brand-intro.js?v=6" defer></script>
     <script src="sound-waveform.js?v=1" defer></script>
     <script src="sound.js?v=8" defer></script>
-    <script src="workflow.js?v=18" defer></script>
+    <script src="workflow.js?v=22" defer></script>
+    <script src="research-layers.js?v=12" defer></script>
     <script src="demo.js?v=5" defer></script>
     <script src="samples.js?v=10" defer></script>
     <link rel="stylesheet" href="films.css?v=5">
-    <script src="films.js?v=9" defer></script>
-    <script src="opening.js?v=22" defer></script>
-    <script src="portrait.js?v=3" defer></script>
+    <script src="films.js?v=10" defer></script>
+    <script src="opening.js?v=26" defer></script>
+    <script src="portrait.js?v=4" defer></script>
   </head>
   <body id="top">
     <audio id="site-bgm" src="assets/audio/portfolio-bgm.m4a?v=2" preload="metadata" loop hidden></audio>
@@ -167,12 +171,19 @@
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-header home-header">
       <div class="container header-inner">
-        <a class="brand" href="#top" aria-label="鲁思远的印象空间，返回首页顶部"><span class="brand-home-icon" aria-hidden="true" data-build="panel"></span><span class="brand-name" data-build="text">鲁思远的印象空间</span></a>
+        <a class="brand" href="#top" aria-label="鲁思远的印象空间，返回首页顶部">
+          <span class="brand-home-icon" aria-hidden="true" data-build="panel"></span>
+          <span class="brand-wordmark">
+            <span class="brand-name" data-build="text">鲁思远的印象空间</span>
+            <span class="brand-english" lang="en" aria-hidden="true">Impression Space</span>
+          </span>
+        </a>
         <nav aria-label="主要导航">
           <a href="#capabilities"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">01</span><span class="nav-chinese" data-build="text">能力</span></span><span class="nav-english" lang="en" data-build="text">Skills</span></a>
           <a href="#experience"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">02</span><span class="nav-chinese" data-build="text">经历</span></span><span class="nav-english" lang="en" data-build="text">Experience</span></a>
           <a href="#projects"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">03</span><span class="nav-chinese" data-build="text">项目</span></span><span class="nav-english" lang="en" data-build="text">Projects</span></a>
           <a href="#films"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">04</span><span class="nav-chinese" data-build="text">作品</span></span><span class="nav-english" lang="en" data-build="text">Works</span></a>
+          <a href="#contact"><span class="nav-primary"><span class="nav-number" aria-hidden="true" data-build="text">05</span><span class="nav-chinese" data-build="text">联系</span></span><span class="nav-english" lang="en" data-build="text">Contact</span></a>
         </nav>
         <button class="site-sound" type="button" aria-label="网页声音" aria-pressed="false" data-site-sound hidden>
           <span class="sound-record" aria-hidden="true"><span class="sound-vinyl"></span><span class="sound-center"></span></span>
@@ -194,7 +205,9 @@
               <div class="identity-signature">
                 <h1 class="hero-name" id="hero-title" data-build="text">鲁思远</h1>
                 <div class="hero-role">
-                  <p class="hero-role-name" data-build="text"><span class="hero-role-term">智能体开发者<span class="hero-role-dot"> · </span></span><span class="hero-role-term">学习体验设计师</span></p>
+                  <p class="hero-role-name" data-build="text" data-signature-typewriter>
+                    <span data-typewriter-source><span class="hero-role-term">智能体开发者</span><span class="hero-role-dot"> · </span><span class="hero-role-term">学习体验设计师</span></span>
+                  </p>
                   <p class="hero-role-english" lang="en" data-build="text" data-signature-typewriter><span class="hero-role-term">AI Agent Developer<span class="hero-role-dot"> · </span></span><span class="hero-role-term">Learning Experience Designer</span></p>
                 </div>
               </div>
@@ -216,17 +229,17 @@
                   <button type="button" class="role-select" data-portrait-pick="professor" aria-pressed="false" aria-controls="professor-evidence" disabled>
                     <span class="role-label" lang="en" data-build="text"><span class="role-label-text">Professor</span></span>
                     <span class="role-subtitle" lang="en" data-build="text"><span class="role-subtitle-text">Course design</span></span>
-                    <span class="role-title" data-build="text"><span class="role-words">把经验编成课程</span></span>
+                    <span class="role-title" data-build="text"><span data-typewriter-source><span class="role-words">把经验编成课程</span></span></span>
                   </button>
-                  <p class="portrait-evidence" id="professor-evidence" data-build="text">在字节跳动，我把审核规则做成案例和仿真练习，累计带教 <strong><span class="data-value">800</span> 余人</strong>。</p>
+                  <p class="portrait-evidence" id="professor-evidence" data-build="text">在字节跳动，我把专业技能做成案例和仿真练习，累计带教 <strong class="data-value">800</strong> 余人，实际交付培训约<strong class="data-value">50,000</strong>人天</p>
                 </div>
                 <div class="portrait-role coder-role">
                   <button type="button" class="role-select" data-portrait-pick="coder" aria-pressed="false" aria-controls="coder-evidence" disabled>
                     <span class="role-label" lang="en" data-build="text"><span class="role-label-text">&lt;coder&gt;</span></span>
                     <span class="role-subtitle" lang="en" data-build="text"><span class="role-subtitle-text">Agent workflows</span></span>
-                    <span class="role-title" data-build="text"><span class="role-words">把流程写成系统</span></span>
+                    <span class="role-title" data-build="text"><span data-typewriter-source><span class="role-words">把流程写成系统</span></span></span>
                   </button>
-                  <p class="portrait-evidence" id="coder-evidence" data-build="text">我把讲解片制作编成 <strong><span class="data-value">8</span> 步工作流</strong>，在套结构和写稿时复用同一个审稿 Skill。</p>
+                  <p class="portrait-evidence" id="coder-evidence" data-build="text">我把讲解片制作编成 <strong class="data-value">8</strong> 步工作流，在套结构和写稿时复用同一个审稿 Skill。</p>
                 </div>
               </figcaption>
             </figure>
@@ -238,21 +251,55 @@
             <div class="orbital-traces" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="container">
               <header class="chapter-heading">
-                <div><h2 id="capabilities-title" data-build="text"><span class="chapter-title-text">AI 核心能力</span><span class="heading-english" lang="en">AI Capabilities</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <div><h2 id="capabilities-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">AI 核心能力</span><span class="heading-english" lang="en">AI Capabilities</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
 
+              <section class="capability-section capability-overview" data-capability-marquee aria-labelledby="capability-overview-title">
+                <h3 class="capability-overview-title" id="capability-overview-title">能力概览</h3>
+                <div class="capability-rail" id="capability-rail" role="region" tabindex="0" aria-label="能力卡片">
+                  <div class="capability-track">
+                    <ul class="capability-cards" role="list">
+                      <li class="capability-card">
+                        <h4>AI 工作流与 Skill 设计</h4>
+                        <p>按职责拆分任务，用主 Skill 编排流程、子 Skill 复用能力。</p>
+                        <a class="work-link" href="#skill-work">看八步工作流</a>
+                      </li>
+                      <li class="capability-card" data-tone="warm">
+                        <h4>模型评测与可靠性</h4>
+                        <p>用固定样本比较版本，设计异常判断、人工复核和回退。</p>
+                      </li>
+                      <li class="capability-card" data-tone="mint">
+                        <h4>智能体设计与搭建</h4>
+                        <p>设计 Supervisor 与执行智能体的分工，串起备课、授课和进度管理。</p>
+                        <a class="work-link" href="#codex-university">看 Agent 个人大学</a>
+                      </li>
+                      <li class="capability-card" data-tone="blue">
+                        <h4>AI 应用工程与交付</h4>
+                        <p>把检索、编辑、审核和交接接成能跑通的工作台。</p>
+                        <a class="work-link" href="#project-marketing">看工作台案例</a>
+                      </li>
+                      <li class="capability-card" data-tone="pink">
+                        <h4>多模态 AI 影像制作</h4>
+                        <p>统筹脚本、旁白、字幕和画面，组织成一条视频制作流程。</p>
+                        <a class="work-link" href="#films">看成片</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
               <section class="capability-section" id="skill-work" aria-labelledby="skill-title">
-                <h3 class="capability-title" id="skill-title" data-build="text">AI 工作流与 Skill 设计</h3>
-                <p class="capability-description" data-build="text">我按业务职责与调用关系分层治理后台 <strong><span class="data-value">100+</span> 项 Skill</strong>，构建多套由主 Skill 编排、子 Skill 按需组合复用的 AI 工作流，支撑视频生产与课程教学等复杂业务。</p>
+                <h3 class="capability-title" id="skill-title" data-build="text">流程治理 &amp; Skill分层方法论</h3>
+                <p class="capability-description" data-build="text">我按业务职责与调用关系分层治理后台 <strong class="data-value">100+</strong> Skill，明确每项 Skill 的职责与归属，使技能库在规模扩大时仍便于查找和维护。基于这套结构，我构建了多套 AI 工作流，由主 Skill 编排、子 Skill 按需组合复用，支撑视频生产与课程教学等复杂业务。</p>
                 <figure class="skill-workflow" aria-labelledby="video-workflow-title">
-                  <figcaption><h4 id="video-workflow-title" data-build="text">一条小弈讲解视频怎么做</h4></figcaption>
+                  <figcaption><h4 id="video-workflow-title" data-build="text">视频制作中的 Skill 编排实践</h4></figcaption>
                   <div class="process-map skill-map" id="skill-workflow" data-skill-map data-skill-mode="ready">
                     <canvas class="process-lines skill-lines" aria-hidden="true"></canvas>
                     <div class="skill-workflow-grid">
                       <button class="process-node skill-node skill-root" type="button" data-skill-node="root" aria-pressed="false">
                         <span class="skill-tag" data-build="text">主 Skill</span>
                         <strong data-build="text"><code>self-media-video</code></strong>
-                        <small data-build="text">编排 8 个步骤，归为 5 个制作环节（Channel）。</small>
+                        <small data-build="text">编排 <span class="data-value">8</span> 个步骤，归为 <span class="data-value">5</span> 个制作环节（Channel）。</small>
                       </button>
                       <button class="process-node skill-node" type="button" data-skill-node="topic" aria-pressed="false">
                         <span class="skill-step" data-build="text">第 1–2 步</span>
@@ -311,7 +358,7 @@
             <div class="orbital-traces" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="container">
               <header class="chapter-heading" data-reveal>
-                <div><h2 id="experience-title" data-build="text">过往经历<span class="heading-english" lang="en">Experience</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <div><h2 id="experience-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">过往经历</span><span class="heading-english" lang="en">Experience</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
                 <p data-build="text">从新人带教到抖音质量管理，<strong>我负责把复杂规则变成一线团队能执行、能检查的标准。</strong></p>
               </header>
 
@@ -322,6 +369,35 @@
                     <img class="career-watermark-outline" src="assets/bytedance-watermark-outline.svg" alt="" decoding="async">
                   </div>
                 </div>
+                <article class="career-entry training-entry" data-reveal>
+                  <header class="career-role">
+                    <p class="role-employer" data-build="text">字节跳动</p>
+                    <p class="role-period" data-build="text">2020—2023</p>
+                    <h3 data-build="text">新训教练组</h3>
+                    <ul class="role-awards" aria-label="新训教练组获奖">
+                      <li data-build="text"><span class="award-lettering">2023 年 CQC 团队月度个人特殊贡献奖</span></li>
+                      <li data-build="text"><span class="award-lettering">2023 年度优秀教练奖</span></li>
+                    </ul>
+                  </header>
+                  <div class="career-work">
+                    <p data-build="text">作为教练中台负责人，我承接垂直业务线的培训与带教需求，制定分层培训与实测方案，协调质检、产品、行政等团队调配资源并组织实施。我跟踪培训过程与结果数据，管理交付质量，对培训成效负责。任内累计带教 <strong class="data-value"><span data-count-up>800</span>+</strong> 人，交付培训约 <strong class="data-value"><span data-count-up>50,000</span></strong> 人天。</p>
+                    <div class="career-note">
+                      <h5 data-build="text">抖音中视频跨团队专项</h5>
+                      <p data-build="text">按 CQC 项目规划，协同产品、策略、运营、标准、研发和审核团队制定并落地差异化治理流程。与策略和研发改进审核页面模板，推动解决 <strong class="data-value"><span data-count-up>20</span>+</strong> 个问题场景。协同抖音和西瓜视频标准团队对齐审核口径，优化 <strong class="data-value"><span data-count-up>30</span>+</strong> 条标准。</p>
+                    </div>
+                    <section class="career-note training-reform" aria-labelledby="training-reform-title">
+                      <h5 id="training-reform-title" data-build="text">CQC 新训体系改造</h5>
+                      <p data-build="text">量化 <strong class="data-value"><span data-count-up>260</span>+</strong> 条审核规则的权重，按风险优先级更新培训材料和案例题库。</p>
+                      <figure class="duration-chart" data-reveal data-build="panel">
+                        <figcaption><span data-build="text">单项新训交付周期</span><strong data-build="text">缩短 <span class="data-value"><span data-count-up>35</span>%</span></strong></figcaption>
+                        <div class="duration-row"><span data-build="text">改造前</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text"><span class="data-value" data-count-up>60</span> 天</b></div>
+                        <div class="duration-row duration-after"><span data-build="text">改造后</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text"><span class="data-value" data-count-up>39</span> 天</b></div>
+                        <p data-build="text">每期缩短 <strong class="data-value">21</strong> 天。本项目覆盖约 <strong class="data-value"><span data-count-up>400</span></strong> 人，交付达成率 <strong class="data-value"><span data-count-up>100</span>%</strong>。</p>
+                      </figure>
+                    </section>
+                  </div>
+                </article>
+
                 <article class="career-entry quality-entry" data-reveal>
                   <header class="career-role">
                     <p class="role-employer" data-build="text">字节跳动</p>
@@ -329,42 +405,19 @@
                     <h3 data-build="text">抖音标准与质量管理</h3>
                   </header>
                   <div class="career-work">
-                    <h4 data-build="text">让一线在热点发生当天拿到执行口径</h4>
-                    <p data-build="text">我维护抖音中视频热点监控与响应流程，把事件中的风险判断写成动态审核标准。与产品、策略和运营迭代标准，推动一线执行，并配合相关部门开展风险内容治理。通过数据监控追踪漏放和执行偏差，联动一线优化审核模板与 SOP，再复查质量结果。</p>
-                    <dl class="quality-metrics" data-build="panel">
-                      <div><dt data-build="text">制定热点审核标准</dt><dd data-build="text">60<span>+ 条</span></dd></div>
-                      <div><dt data-build="text">热点响应</dt><dd data-build="text">T+0</dd></div>
-                      <div><dt data-build="text">任内负责范围的最高级风险（P0）漏放</dt><dd data-build="text">0<span> 起</span></dd></div>
-                    </dl>
-                  </div>
-                </article>
-
-                <article class="career-entry training-entry" data-reveal>
-                  <header class="career-role">
-                    <p class="role-employer" data-build="text">字节跳动</p>
-                    <p class="role-period" data-build="text">2020—2023</p>
-                    <h3 data-build="text">新训教练组</h3>
-                    <ul class="role-awards" aria-label="新训教练组获奖">
-                      <li data-build="text">2023 年 CQC 团队月度个人特殊贡献奖</li>
-                      <li data-build="text">2023 年度优秀教练奖</li>
-                    </ul>
-                  </header>
-                  <div class="career-work">
-                    <h4 data-build="text">把审核规则变成能练、能测的训练任务</h4>
-                    <p data-build="text">我按抖音和西瓜视频的审核标准设计新训流程，将标准培训、重点风险案例、考试、仿真和实操带教接起来，累计带教覆盖 <strong>800+ 人</strong>。</p>
-                    <div class="career-note">
-                      <h5 data-build="text">抖音中视频跨团队专项</h5>
-                      <p data-build="text">按 CQC 项目规划，协同产品、策略、运营、标准、研发和审核团队制定并落地差异化治理流程。与策略和研发改进审核页面模板，推动解决 <strong>20+ 个问题案例</strong>。协同抖音和西瓜视频标准团队对齐审核口径，优化 <strong>30+ 条标准</strong>。</p>
-                    </div>
-                    <section class="career-note training-reform" aria-labelledby="training-reform-title">
-                      <h5 id="training-reform-title" data-build="text">CQC 新训体系改造</h5>
-                      <p data-build="text">量化 <strong>260+ 条审核规则</strong>的权重，按风险优先级更新培训材料和案例题库。</p>
-                      <figure class="duration-chart" data-reveal data-build="panel">
-                        <figcaption><span data-build="text">单项新训交付周期</span><strong data-build="text">缩短 35%</strong></figcaption>
-                        <div class="duration-row"><span data-build="text">改造前</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">60 天</b></div>
-                        <div class="duration-row duration-after"><span data-build="text">改造后</span><div class="duration-track" aria-hidden="true"><i></i></div><b data-build="text">39 天</b></div>
-                        <p data-build="text">每期缩短 <strong class="data-value">21 天</strong>。本项目覆盖约 <strong class="data-value">400 人</strong>，交付达成率 <strong class="data-value">100%</strong>。</p>
-                      </figure>
+                    <p data-build="text">承担抖音中视频审核标准中台职能，对接PRBP、产品团队、运营团队、经营分析团队及一线审核团队，将各方需求与审核反馈转化为可执行的审核标准。标准覆盖约 <strong class="data-value"><span data-count-up>5,000</span></strong> 名一线审核人员。根据审核结果排查漏放（违规内容被放行）与误伤（合规内容被误判），推动修订标准并改进审核流程。</p>
+                    <section class="career-note" aria-labelledby="hotspot-standard-title">
+                      <h5 id="hotspot-standard-title" data-build="text">抖音中视频热点审核标准</h5>
+                      <p data-build="text">跟进突发事件和告警平台推送的信息，协调产品与安全部门负责人评估审核风险。针对不同场景制定专项审核标准，并跟踪规则的执行情况与审核结果。</p>
+                      <dl class="quality-metrics" data-build="panel">
+                        <div><dt data-build="text">制定热点审核标准</dt><dd data-build="text"><span data-count-up>60</span><span>+</span><span class="metric-unit"> 条</span></dd></div>
+                        <div><dt data-build="text">热点响应</dt><dd data-build="text">T+0</dd></div>
+                        <div><dt data-build="text">任内负责范围的最高级风险（P0）漏放</dt><dd data-build="text"><span data-count-up>0</span><span class="metric-unit"> 起</span></dd></div>
+                      </dl>
+                    </section>
+                    <section class="career-note" aria-labelledby="xianshiguang-standard-title">
+                      <h5 id="xianshiguang-standard-title" data-build="text">鲜时光审核标准</h5>
+                      <p data-build="text">鲜时光是面向智能电视的视频应用，运营期间提供西瓜视频、抖音等内容。针对电视端已上线的功能，配合产品团队明确相应的审核要求，并参与自动审核（机审）优化。</p>
                     </section>
                   </div>
                 </article>
@@ -375,7 +428,7 @@
           <section class="work-chapter" id="projects" aria-labelledby="projects-chapter-title">
             <div class="container">
               <header class="chapter-heading">
-                <div><h2 id="projects-chapter-title" data-build="text">项目<span class="heading-english" lang="en">Projects</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <div><h2 id="projects-chapter-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">项目</span><span class="heading-english" lang="en">Projects</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
 
               <section class="capability-section projects-section" aria-labelledby="projects-title">
@@ -383,7 +436,7 @@
                 <p class="capability-description" data-build="text">我搭建了面向课程教学、投研和图文生产的智能体系统。</p>
                 <article class="university-case" id="codex-university" aria-labelledby="university-title">
                   <header class="university-header">
-                    <h4 id="university-title" data-build="text">Agent个人大学<span class="heading-english" lang="en">Agent-Powered Personal University</span></h4>
+                    <h4 id="university-title" data-build="text">Agent个人大学</h4>
                     <p data-build="text">我用一个 Supervisor 调度三间长期课程教室，让课堂进度接到下一次排课。</p>
                   </header>
                   <div class="process-map university-map" id="workflow" data-university-map data-university-mode="ready">
@@ -452,135 +505,115 @@
                 </article>
 
                 <section class="research-case" id="research-system" aria-labelledby="research-title">
-                  <div class="research-heading"><h4 id="research-title" data-build="text">投研体系</h4><a class="work-link" href="#lead-demo" data-build="text">定位线索评测样本</a></div>
-                  <figure class="research-map" aria-label="线索工程、潮汐和天予如何分工">
-                    <div class="research-company">
-                      <section class="research-node research-lead" data-build="panel">
-                        <h5 data-build="text">线索工程主线</h5>
-                        <p class="research-scope" data-build="text">产业事件研判</p>
-                        <dl class="research-fields">
-                          <div><dt data-build="text">输入</dt><dd data-build="text">产业事件、政策材料与公司披露<span class="research-example">政策线索 · 国常会部署新型工业化</span></dd></div>
-                          <div><dt data-build="text">判断</dt><dd data-build="text">逐家核对受益路径、证据强度与待核事项</dd></div>
-                          <div><dt data-build="text">产物</dt><dd data-build="text">公司研判表与后续验证项<span class="research-example">按同一政策研判 <strong>6 家公司</strong></span></dd></div>
-                        </dl>
-                      </section>
-                      <div class="research-handoff" data-build="text">
-                        <span>研判结果入档</span>
-                        <i aria-hidden="true"></i>
-                        <small>埃斯顿</small>
+                  <div class="research-heading"><h4 id="research-title" data-build="text">投研 Agent 协作系统</h4></div>
+                  <p data-build="text">我让多个 Agent 分工筛选事件、研究赛道和个股，并整合市场风险判断与持续跟踪的结果，明确盘前观察重点和交易参与条件。</p>
+                  <figure class="research-map" aria-label="线索工程主链及天予、潮汐在 3-1 交易决策的联动">
+                    <div class="process-map research-diagram" data-research-diagram>
+                      <div class="research-diagram-toolbar" hidden>
+                        <div class="research-layer-selectors" role="group" aria-label="聚焦投研系统">
+                          <button type="button" data-research-select="lead" data-research-theme="lead" aria-pressed="false">线索工程</button>
+                          <button type="button" data-research-select="market" data-research-theme="market" aria-pressed="false">天予系统</button>
+                          <button type="button" data-research-select="tide" data-research-theme="tide" aria-pressed="false">潮汐系统</button>
+                        </div>
+                        <button class="research-playback-toggle" type="button" data-research-playback-toggle>播放</button>
                       </div>
-                      <section class="research-node research-tide" data-build="panel">
-                        <h5 data-build="text">潮汐</h5>
-                        <p class="research-scope" data-build="text">一股一档，持续跟踪</p>
-                        <dl class="research-fields">
-                          <div><dt data-build="text">输入</dt><dd data-build="text">已入档的公司研判与后续变化<span class="research-example"><strong>埃斯顿跟踪档案</strong> · 2026.06.09</span></dd></div>
-                          <div><dt data-build="text">判断</dt><dd data-build="text">更新验证节点，记录条件是否兑现<span class="research-example">待核节点 · 政策细则与项目清单后续落地 <strong class="research-pending">待确认</strong></span></dd></div>
-                          <div><dt data-build="text">产物</dt><dd data-build="text">日度状态表与节点生命周期表</dd></div>
-                        </dl>
-                      </section>
-                    </div>
-                    <section class="research-node research-market" data-build="panel">
-                      <div><h5 data-build="text">天予</h5><p class="research-scope" data-build="text">并列的盘前市场背景</p></div>
-                      <dl class="research-fields">
-                        <div><dt data-build="text">输入</dt><dd data-build="text">盘面数据与隔夜事件</dd></div>
-                        <div><dt data-build="text">判断</dt><dd data-build="text">综合市场修复与外部风险</dd></div>
-                        <div><dt data-build="text">产物</dt><dd data-build="text">主情景、风险情景与盘中验证条件</dd></div>
-                      </dl>
-                    </section>
-                    <figcaption data-build="text">公司研判表与埃斯顿跟踪档案沿用同一事件编号 <strong class="data-value">E20260606-02</strong>。</figcaption>
-                  </figure>
-
-                  <figure class="observation research-archive" data-capture-title="线索工程与潮汐｜公司研判及跟踪节点节选">
-                    <a class="observation-preview" href="assets/cases/company-handoff-redacted.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大脱敏后的公司研判与跟踪节点节选">
-                      <img src="assets/cases/company-handoff-redacted.png" width="1584" height="755" loading="lazy" alt="同一事件共研判六家公司，图中节选三家。公司名称及股票代码已打码。" data-build="image">
-                      <span class="observation-caption"><span data-build="text">公司研判表节选 3 家，共 6 家</span><span class="observation-open" data-build="text">放大节选</span></span>
-                    </a>
-                  </figure>
-
-                  <figure class="observation research-observation" data-capture-title="飞书「3-1｜观测执行」脱敏截图">
-                    <a class="observation-preview" href="assets/cases/lead-observation-redacted.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大脱敏后的飞书观测执行表">
-                      <img src="assets/cases/lead-observation-redacted.png" width="3588" height="888" loading="lazy" alt="飞书观测执行表，个股名称及盘前分析与执行记录已打码。图中可见蓝色渐变数据条与绿色评分色阶。" data-build="image">
-                      <span class="observation-caption"><span data-build="text">飞书「3-1｜观测执行」</span><span class="observation-open" data-build="text">放大截图</span></span>
-                    </a>
-                  </figure>
-
-                  <details class="research-assessment" id="lead-case">
-                    <summary id="lead-demo" data-build="text"><span id="lead-case-title">回放线索评测样本</span></summary>
-                    <div class="research-assessment-body">
-                      <div class="demo-section" data-demo="lead">
-                        <div class="demo-intro"><h5 id="lead-demo-title" data-build="text">三份材料，三种处理方式</h5><p data-build="text">以下摘自项目里的受控评测。选一份匿名化的虚构样本，可回放新版模型当时的判断。</p></div>
-                        <div class="demo-shell lead-demo">
-                          <div class="demo-controls">
-                            <fieldset>
-                              <legend data-build="text">选择评测材料</legend>
-                              <label class="sample-choice"><input name="lead-sample" type="radio" value="disputed" checked><span data-build="text">名单与澄清函冲突</span></label>
-                              <label class="sample-choice"><input name="lead-sample" type="radio" value="excluded"><span data-build="text">完整材料排除了候选</span></label>
-                              <label class="sample-choice"><input name="lead-sample" type="radio" value="incomplete"><span data-build="text">只知道一次实验通过</span></label>
-                            </fieldset>
-                            <div class="sample-record"><span class="record-label" data-build="text">当时的输入 · 摘要</span><p data-lead-input data-build="text">附件列入甲供应商，同日澄清函却称名单可能沿用旧版。乙供应商有另一份独立订单。</p></div>
-                          </div>
-                          <div class="demo-output" aria-live="polite" aria-atomic="true">
-                            <div class="output-heading"><h5 data-build="text">新版评测记录</h5><span class="output-state" data-lead-status data-tone="attention" data-build="text">局部待核</span></div>
-                            <dl class="review-trace">
-                              <div><dt data-build="text">证据支持到哪里</dt><dd data-lead-reason data-build="text">甲的资格有冲突。乙的独立订单有依据，保留为候选。</dd></div>
-                              <div><dt data-build="text">下一步</dt><dd data-lead-next data-build="text">交人工核实甲的最终名单，乙的判断继续有效。</dd></div>
-                            </dl>
-                          </div>
+                      <div class="research-diagram-stage">
+                        <canvas class="research-diagram-links" aria-hidden="true"></canvas>
+                        <div class="research-deck">
+                          <section class="research-sheet" data-research-layer="lead" aria-label="线索工程">
+                            <span class="research-sheet-label" aria-hidden="true">线索工程</span>
+                            <button class="process-node" type="button" data-research-node="extract" data-reached aria-pressed="false">
+                              <strong><b class="research-code">1-1</b> 信息摘取</strong>
+                              <small>扫描材料，形成初始事件池。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="refine" data-reached aria-pressed="false">
+                              <strong><b class="research-code">1-2</b> 线索提炼</strong>
+                              <small>归并重复事件，分流线索和噪声。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="score" data-reached aria-pressed="false">
+                              <strong><b class="research-code">1-3</b> 正式事件评分</strong>
+                              <small>多维评估事件，确定进入映射的优先级。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="value-map" data-reached aria-pressed="false">
+                              <strong><b class="research-code">2-1</b> 价值地图</strong>
+                              <small>梳理受益机制、候选赛道与失效条件。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="sector-rank" data-reached aria-pressed="false">
+                              <strong><b class="research-code">2-2</b> 赛道排序</strong>
+                              <small>确定优先赛道与进入个股分析的范围。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="stock-map" data-reached aria-pressed="false">
+                              <strong><b class="research-code">2-3</b> 个股映射与排序</strong>
+                              <small>逐家公司核验证据，形成候选池。</small>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="valuation" data-reached aria-pressed="false">
+                              <strong><b class="research-code">2-4</b> 终局修正</strong>
+                              <small>结合事件落地和个股承接情况，修正交易价值分与排序。</small>
+                            </button>
+                            <button class="process-node research-decision" type="button" data-research-node="decision" data-reached aria-pressed="false">
+                              <strong><b class="research-code">3-1</b> 交易决策</strong>
+                              <small>综合交易价值、市场级风险约束与个股动态，形成盘前观察和参与条件，记录执行事实与未执行原因。</small>
+                            </button>
+                          </section>
+                          <section class="research-sheet" data-research-layer="market" aria-label="天予系统">
+                            <span class="research-sheet-label" aria-hidden="true">天予系统</span>
+                            <button class="process-node" type="button" data-research-node="market-a" data-reached aria-pressed="false">
+                              <strong><b class="research-code">3-0A</b> 盘面量化</strong>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="market-b" data-reached aria-pressed="false">
+                              <strong><b class="research-code">3-0B</b> 事件压力</strong>
+                            </button>
+                            <button class="process-node" type="button" data-research-node="market-c" data-reached aria-pressed="false">
+                              <strong><b class="research-code">3-0C</b> 综合盘前判断</strong>
+                              <small>给出主情景、风险情景和盘中验证条件。</small>
+                            </button>
+                          </section>
+                          <section class="research-sheet" data-research-layer="tide" aria-label="潮汐系统">
+                            <span class="research-sheet-label" aria-hidden="true">潮汐系统</span>
+                            <button class="process-node" type="button" data-research-node="tide" data-reached aria-pressed="false">
+                              <strong><b class="research-code">3-T</b> 事件与个股跟踪</strong>
+                              <small>更新日度状态和节点生命周期，向 3-1 提供潮汐分、排雷状态和交易逻辑变化。</small>
+                            </button>
+                          </section>
                         </div>
                       </div>
-                      <div class="research-notes" aria-labelledby="lead-details-title">
-                        <h5 id="lead-details-title" data-build="text">从判断规则到正式运行</h5>
-                        <article class="case-note" id="lead-implementation">
-                          <h6 data-build="text">把模型、脚本和人的职责分开</h6>
-                          <p data-build="text">模型根据给定资料逐项判断，保留依据、缺失材料和是否需要人工复核。脚本负责按时调度、校验输出，人工决定证据冲突如何处置。我定义输入范围、可用工具及失败后的恢复方式，推动这套规则接入 <strong>2 条既有定时任务</strong>。</p>
-                        </article>
-                        <article class="case-note" id="lead-validation">
-                          <h6 data-build="text">固定材料，只换提示词</h6>
-                          <p data-build="text">抽取 <strong>2 组归档输入</strong>，再构造 <strong>6 组受控情境</strong>，覆盖资料不足、明确反证和局部冲突。每组在相同模型与配置下分别跑旧版、新版，各运行一次，共 <strong>16 次调用</strong>。逐案检查候选、证据和复核标记。</p>
-                        </article>
-                        <article class="case-note">
-                          <h6 data-build="text">一次关键的版本差异</h6>
-                          <p data-build="text">在名单冲突的样本里，两版都保留了乙。旧版只在说明中提到甲的疑点，新版还单列冲突证据并标记需要人工复核，后续流程可以直接识别。新版通过验收后由正式批次加载，并保留切回旧版的路径。</p>
-                        </article>
-                      </div>
                     </div>
-                  </details>
+                  </figure>
                 </section>
                 <article class="agent-case" id="project-marketing" aria-labelledby="marketing-title">
-                  <h4 id="marketing-title" data-build="text">图文营销智能体</h4>
-                  <p data-build="text">用同一工作台，把一份关于客户问题的参考素材做成可审核的小红书图文稿。</p>
+                  <h4 id="marketing-title" data-build="text">一站式营销获客智能体</h4>
+                  <p data-build="text">我把营销获客从内容策划到线索跟进的整条流程放进一个工作台。找对标、定选题、生成图文和短视频，审核后交接发布，获客线索也能在这里集中管理。一站式对接从线上流量到线下成交的各个环节。</p>
                   <div class="marketing-showcase">
-                    <figure data-capture-title="图文营销智能体｜已审核稿件的克隆创作界面">
-                      <a class="observation-preview" href="assets/cases/marketing-workbench.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大图文营销智能体的工作台界面">
-                        <img src="assets/cases/marketing-workbench.png" width="1180" height="820" loading="lazy" alt="真实工作台中的克隆创作窗口，左侧保留一张红色示例图，右侧是已审核的《客户问题怎么变成选题》标题、正文及话题。" data-build="image">
-                        <span class="observation-caption"><span data-build="text">同一示例任务的工作台实机回放</span><span class="observation-open" data-build="text">放大工作台</span></span>
-                      </a>
-                    </figure>
-                    <ol class="marketing-actions" aria-label="在同一工作台里完成图文稿">
-                      <li><h5 data-build="text">筛选素材</h5><p data-build="text">选中谈客户问题的素材卡，点「一键克隆」，以来源的标题、正文和示例图建立独立草稿。</p></li>
-                      <li><h5 data-build="text">创作图文</h5><p data-build="text">把标题改成提问，正文收束成记录原话、归类问题、制作图文三个动作，保留示例图，填好话题并保存草稿。</p></li>
-                      <li><h5 data-build="text">送审与交接</h5><p data-build="text">点「提交审核」，审核人在对应稿件版本上点「审核通过」。用「导出人工发布包」交接标题、正文、话题和图片引用。</p></li>
-                    </ol>
+                    <div class="marketing-column">
+                      <img src="assets/cases/marketing-workbench.png" width="1180" height="820" loading="lazy" alt="真实工作台中的克隆创作窗口，左侧保留一张红色示例图，右侧是已审核的《客户问题怎么变成选题》标题、正文及话题。" data-build="image">
+                      <div class="marketing-artifacts">
+                        <section class="marketing-artifact" data-build="panel">
+                          <h5 data-build="text">原始素材 · 内置示例</h5>
+                          <strong data-build="text"><span class="data-value">3</span> 个动作，把客户问题变成内容选题</strong>
+                          <p data-build="text">记录客户原话、归类真实问题、再写成可验证的内容。</p>
+                        </section>
+                        <section class="marketing-artifact" data-build="panel">
+                          <h5 data-build="text">产物 · 验收存档 v6</h5>
+                          <strong data-build="text">客户问题怎么变成选题</strong>
+                          <p data-build="text">记录客户原话，归类真实问题，再把每个问题写成可验证、可审核的图文内容。</p>
+                          <p class="marketing-topics" data-build="text">#内容获客　#客户问题</p>
+                        </section>
+                      </div>
+                      <div class="marketing-search-note" id="marketing-search-note"><h5 data-build="text">公开素材检索实测</h5><p data-build="text">另一次实测用「装修」检索到 <strong class="data-value">5</strong> 条公开笔记，工作台保留了来源卡与原封面。</p></div>
+                    </div>
+                    <div class="marketing-column">
+                      <ol class="marketing-actions" aria-label="在同一工作台里完成小红书图文稿">
+                        <li><h5 data-build="text">筛选素材</h5><p data-build="text">选中谈客户问题的素材卡，点「一键克隆」，以来源的标题、正文和示例图建立独立草稿。</p></li>
+                        <li><h5 data-build="text">创作图文</h5><p data-build="text">把标题改成提问，正文收束成记录原话、归类问题、制作图文三个动作，保留示例图，填好话题并保存草稿。</p></li>
+                        <li><h5 data-build="text">送审与交接</h5><p data-build="text">点「提交审核」，审核人在对应稿件版本上点「审核通过」。用「导出人工发布包」交接标题、正文、话题和图片引用。</p></li>
+                      </ol>
+                      <figure class="marketing-search" data-capture-title="一站式营销获客智能体｜「装修」公开笔记检索实测" aria-describedby="marketing-search-note">
+                        <a class="observation-preview" href="assets/cases/marketing-search.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大装修关键词检索实测">
+                          <img src="assets/cases/marketing-search.png" width="1440" height="1600" loading="lazy" alt="真实工作台使用装修关键词取得的五条公开笔记及封面。" data-build="image">
+                        </a>
+                      </figure>
+                    </div>
                   </div>
-                  <div class="marketing-artifacts">
-                    <section class="marketing-artifact" data-build="panel">
-                      <h5 data-build="text">原始素材 · 内置示例</h5>
-                      <strong data-build="text">3 个动作，把客户问题变成内容选题</strong>
-                      <p data-build="text">记录客户原话、归类真实问题、再写成可验证的内容。</p>
-                    </section>
-                    <section class="marketing-artifact" data-build="panel">
-                      <h5 data-build="text">产物 · 验收存档 v6</h5>
-                      <strong data-build="text">客户问题怎么变成选题</strong>
-                      <p data-build="text">记录客户原话，归类真实问题，再把每个问题写成可验证、可审核的图文内容。</p>
-                      <p class="marketing-topics" data-build="text">#内容获客　#客户问题</p>
-                    </section>
-                  </div>
-                  <figure class="marketing-search" data-capture-title="图文营销智能体｜「装修」公开笔记检索实测">
-                    <a class="observation-preview" href="assets/cases/marketing-search.png" target="_blank" rel="noopener" data-enlarge aria-haspopup="dialog" aria-label="放大装修关键词检索实测">
-                      <img src="assets/cases/marketing-search.png" width="1440" height="1600" loading="lazy" alt="真实工作台使用装修关键词取得的五条公开笔记及封面。" data-build="image">
-                    </a>
-                    <figcaption><h5 data-build="text">公开素材检索实测</h5><p data-build="text">另一次实测用「装修」检索到 5 条公开笔记，工作台保留了来源卡与原封面。</p></figcaption>
-                  </figure>
                 </article>
               </section>
             </div>
@@ -589,24 +622,28 @@
           <section class="work-chapter film-gallery" id="films" aria-labelledby="films-title">
             <div class="container">
               <header class="chapter-heading">
-                <div><h2 id="films-title" data-build="text">作品<span class="heading-english" lang="en">Works</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+                <div><h2 id="films-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">作品</span><span class="heading-english" lang="en">Works</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
-              <p class="capability-description" data-build="text">以分镜设计统筹角色表演、镜头调度与音画节奏，完成「小弈」系列讲解片与 <strong>4K 像素 MV</strong>《绝对拥有，相对自由》，双模型同题作品《寂寞烟火》在新号发布后 3 天达到 <strong><span class="data-value">20</span> 万播放</strong>。</p>
+              <p class="capability-description" data-build="text">以分镜统筹角色表演、镜头调度与音画节奏，结合动画、动效、音效与转场，完成系列讲解视频和 <strong class="data-value">4K</strong> 像素风 MV。单片制作约 <strong class="data-value">20</strong> 分钟。双模型同题作品《寂寞烟火》在新账号发布后 <strong class="data-value">3</strong> 天累计获得 <strong class="data-value">200,000+</strong> 次播放。</p>
               <div class="film-layout">
                 <div class="film-options" role="group" aria-label="选择影片">
-                  <button type="button" class="film-option" id="film-team" data-film="team" data-source="films/xiaoyi-ai-team.mp4" data-aspect="4 / 3" data-description="小弈用一场改稿争执，讲清三个智能体怎样分工。" aria-controls="film-player" aria-pressed="true" data-build="panel">
+                  <button type="button" class="film-option" id="film-team" data-film="team" data-source="films/xiaoyi-ai-team.mp4" data-aspect="4 / 3" aria-controls="film-player" aria-pressed="true" data-build="panel">
+                    <template>小弈用一场改稿争执，讲清三个智能体怎样分工。</template>
                     <img src="films/previews/xiaoyi-ai-team.jpg" width="768" height="576" loading="lazy" alt="" data-build="image">
                     <span><span class="film-name" data-build="text">演示视频《AI员工在群里吵起来了》</span><time datetime="PT2M11S" data-build="text">2:11</time></span>
                   </button>
-                  <button type="button" class="film-option" id="film-expert" data-film="expert" data-source="films/xiaoyi-ai-expert.mp4" data-aspect="4 / 3" data-description="小弈用简报、数据复算和行程调整，演示怎样为 AI 定目标、查证据、换方法。" aria-controls="film-player" aria-pressed="false" data-build="copy">
+                  <button type="button" class="film-option" id="film-expert" data-film="expert" data-source="films/xiaoyi-ai-expert.mp4" data-aspect="4 / 3" aria-controls="film-player" aria-pressed="false" data-build="copy">
+                    <template>小弈用简报、数据复算和行程调整，演示怎样为 AI 定目标、查证据、换方法。</template>
                     <img src="films/previews/xiaoyi-ai-expert.jpg" width="1440" height="1080" loading="lazy" alt="" data-build="image">
                     <span><span class="film-name" data-build="text">演示视频《别只给AI专家头衔》</span><time datetime="PT4M" data-build="text">4:00</time></span>
                   </button>
-                  <button type="button" class="film-option" id="film-jimo" data-film="jimo" data-source="films/jimo-yanhuo.mp4" data-aspect="16 / 23" data-description="双模型同题 MV，新号发布后 3 天达到 20 万播放。" aria-controls="film-player" aria-pressed="false" data-build="panel">
+                  <button type="button" class="film-option" id="film-jimo" data-film="jimo" data-source="films/jimo-yanhuo.mp4" data-aspect="16 / 23" aria-controls="film-player" aria-pressed="false" data-build="panel">
+                    <template>双模型同题、纯代码生成（无视频模型）的 MV，在新账号发布后 <strong class="data-value">3</strong> 天累计获得 <strong class="data-value">200,000+</strong> 次播放。</template>
                     <img src="films/previews/jimo-yanhuo.jpg" width="446" height="640" loading="lazy" alt="" data-build="image">
                     <span><span class="film-name" data-build="text">歌曲MV《寂寞烟火》</span><time datetime="PT24S" data-build="text">0:24</time></span>
                   </button>
-                  <button type="button" class="film-option" id="film-star" data-film="star" data-source="films/star-bridge-4k.mp4" data-aspect="16 / 9" data-description="亮蓝星空、像素旅人与一座金桥。4K 原片。" aria-controls="film-player" aria-pressed="false" data-build="panel">
+                  <button type="button" class="film-option" id="film-star" data-film="star" data-source="films/star-bridge-4k.mp4" data-aspect="16 / 9" aria-controls="film-player" aria-pressed="false" data-build="panel">
+                    <template>通过流程设计&amp;分层Skill，调用Image-gen生图，制作像素风动画MV。</template>
                     <img src="films/previews/star-bridge-4k.jpg" width="768" height="432" loading="lazy" alt="" data-build="image">
                     <span><span class="film-name" data-build="text">歌曲MV《绝对拥有，相对自由》</span><time datetime="PT35S" data-build="text">0:35</time></span>
                   </button>
@@ -623,11 +660,22 @@
               </div>
             </div>
           </section>
+
+          <section class="work-chapter" id="contact" aria-labelledby="contact-title">
+            <div class="container">
+              <header class="chapter-heading">
+                <div><h2 id="contact-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">联系</span><span class="heading-english" lang="en">Contact</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
+              </header>
+              <figure class="contact-card">
+                <img src="assets/contact-wechat-wireframe.png?v=2" width="2304" height="792" loading="lazy" alt="微信号 regulus731。位置 陕西·西安、浙江·杭州。" data-build="image">
+              </figure>
+            </div>
+          </section>
         </div>
       </div>
       <dialog class="capture-dialog" aria-labelledby="capture-dialog-title">
         <div class="capture-dialog-bar">
-          <h2 id="capture-dialog-title">飞书「3-1｜观测执行」原图</h2>
+          <h2 id="capture-dialog-title">截图预览</h2>
           <div class="capture-actions">
             <button type="button" class="image-expand" data-capture-zoom>原始大小</button>
             <button type="button" class="image-expand" data-close-capture autofocus>关闭</button>

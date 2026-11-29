@@ -53,6 +53,13 @@
   function bottom(node, dx = 0) { return point(node.x + dx, node.bottom); }
   function side(node, isRight, dy = 0) { return point(isRight ? node.right : node.left, node.y + dy); }
 
+  function sequencePath(from, to, boxes) {
+    const a = boxes[from];
+    const b = boxes[to];
+    if (Math.abs(a.y - b.y) < 13 && b.left > a.right) return [side(a, true), side(b, false)];
+    return down(bottom(a), top(b));
+  }
+
   function universityPath(from, to, boxes, width) {
     const a = boxes[from];
     const b = boxes[to];
@@ -73,10 +80,7 @@
       const port = (b.x - boxes.systems.x) / Math.max(1, boxes.business.x - boxes.data.x) * Math.min(48, a.width * .23);
       return down(bottom(a, port), top(b));
     }
-    if (Math.abs(a.y - b.y) < 13 && b.left > a.right) {
-      return [side(a, true), side(b, false)];
-    }
-    return down(bottom(a), top(b));
+    return sequencePath(from, to, boxes);
   }
 
   function skillPath(from, to, boxes, width) {
@@ -92,11 +96,10 @@
       const end = side(b, true);
       return [start, point(rail, start.y), point(rail, end.y), end];
     }
-    if (Math.abs(a.y - b.y) < 13 && b.left > a.right) return [side(a, true), side(b, false)];
-    return down(bottom(a), top(b));
+    return sequencePath(from, to, boxes);
   }
 
-  function mount(map, { kind, first, schedule, layoutPath, branches = new Set() }) {
+  function mount(map, { kind, starts, schedule, layoutPath, branches = new Set() }) {
     if (!map) return;
     const canvas = map.querySelector('canvas');
     const ink = canvas.getContext('2d');
@@ -116,7 +119,7 @@
       return { label, to, at: edge[3] };
     });
     const total = schedule.at(-1)[3];
-    const arrives = { [first]: 0 };
+    const arrives = Object.fromEntries(starts.map(id => [id, 0]));
     for (const [, to, , end] of schedule) if (!(to in arrives)) arrives[to] = end;
     const milestones = Object.values(arrives).concat(calls.map(call => call.at));
     const branchTimes = kind === 'skill'
@@ -399,14 +402,14 @@
   const university = document.querySelector('[data-university-map]');
   mount(university, {
     kind: 'university',
-    first: 'distill',
+    starts: ['distill'],
     schedule: universitySchedule,
     layoutPath: universityPath,
     branches: new Set([...university?.querySelectorAll('[data-university-room]') ?? []].map(node => node.dataset.universityNode))
   });
   mount(document.querySelector('[data-skill-map]'), {
     kind: 'skill',
-    first: 'root',
+    starts: ['root'],
     schedule: skillSchedule,
     layoutPath: skillPath
   });

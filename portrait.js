@@ -9,8 +9,6 @@
   const portrait = figure.querySelector('.portrait-shift');
   const picks = [...figure.querySelectorAll('[data-portrait-pick]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const root = document.documentElement;
-  const seen = new Set();
   const limit = (x, min, max) => Math.max(min, Math.min(max, x));
   let target = 50;
   let shown = 50;
@@ -20,8 +18,6 @@
   let travel = 16;
   let gesture = null;
   let role = 'balanced';
-  let typing;
-  let typingTimer;
 
   function paperContext(canvas, width, height, scale) {
     canvas.width = Math.round(width * scale);
@@ -74,29 +70,10 @@
       ctx.fillText(line,left,h*y);
     }
   }
-  function stopTyping() {
-    clearTimeout(typingTimer);
-    typing?.removeAttribute('data-typing');
-    typing = undefined;
-  }
-
-  function startTyping() {
-    if (role === 'balanced' || seen.has(role) || reduced.matches || document.hidden) return;
-    const button = picks.find(pick => pick.dataset.portraitPick === role);
-    const title = button.querySelector('.role-title');
-    if (root.hasAttribute('data-assembly') && title.dataset.buildStage !== 'done') return;
-    seen.add(role);
-    typing = title;
-    typing.setAttribute('data-typing', '');
-    typingTimer = setTimeout(stopTyping, 2320);
-  }
-
   function setRole(next) {
-    stopTyping();
     role = next;
     figure.dataset.role = role;
     for (const pick of picks) pick.setAttribute('aria-pressed', String(pick.dataset.portraitPick === role));
-    startTyping();
   }
 
   function paint(value) {
@@ -230,10 +207,7 @@
   select(50);
   figure.setAttribute('data-portrait-ready', '');
 
-  reduced.addEventListener('change', () => { stopTyping(); select(target); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopTyping(); });
-  document.addEventListener('assemblyfallback', startTyping);
-  for (const title of figure.querySelectorAll('.role-title')) title.addEventListener('assemblyreveal', startTyping);
+  reduced.addEventListener('change', () => select(target));
   new ResizeObserver(measure).observe(stage);
   document.fonts.ready.then(measure);
   measure();

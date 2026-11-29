@@ -292,6 +292,73 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('[data-reveal]').forEach(section => reveal.observe(section));
 }
 
+const countTargets = document.querySelectorAll('[data-count-up]');
+if (countTargets.length && !motionPreference.matches && 'IntersectionObserver' in window) {
+  const root = document.documentElement;
+  const visible = new Set();
+  let remaining = countTargets.length;
+
+  function animateCount(counter) {
+    const finalText = counter.textContent;
+    const target = Number(finalText.replaceAll(',', ''));
+    if (target <= 1) {
+      counter.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+      return;
+    }
+
+    const label = document.createElement('span');
+    label.className = 'count-label';
+    label.textContent = finalText;
+    const current = document.createElement('span');
+    current.className = 'count-current';
+    current.setAttribute('aria-hidden', 'true');
+    current.textContent = '1';
+    counter.setAttribute('data-counting', '');
+    counter.replaceChildren(label, current);
+
+    const steps = Math.min(target - 1, 40);
+    const formatter = finalText.includes(',') ? new Intl.NumberFormat('en-US') : null;
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      if (step === steps || motionPreference.matches) {
+        clearInterval(timer);
+        counter.textContent = finalText;
+        counter.removeAttribute('data-counting');
+        return;
+      }
+      const value = 1 + Math.floor((target - 1) * step / steps);
+      current.textContent = formatter ? formatter.format(value) : String(value);
+    }, 950 / steps);
+  }
+
+  function startVisibleCounts() {
+    for (const counter of visible) {
+      const block = counter.closest('[data-build]');
+      if (root.hasAttribute('data-assembly') && block?.dataset.buildStage !== 'done') continue;
+      visible.delete(counter);
+      viewObserver.unobserve(counter);
+      if (!motionPreference.matches) animateCount(counter);
+      remaining -= 1;
+      if (remaining === 0) assemblyObserver.disconnect();
+    }
+  }
+  const viewObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .6) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    startVisibleCounts();
+  }, { threshold: .6 });
+  const assemblyObserver = new MutationObserver(startVisibleCounts);
+  assemblyObserver.observe(root, { attributes: true, attributeFilter: ['data-assembly'] });
+  for (const counter of countTargets) {
+    const block = counter.closest('[data-build]');
+    if (block) assemblyObserver.observe(block, { attributes: true, attributeFilter: ['data-build-stage'] });
+    viewObserver.observe(counter);
+  }
+}
+
 for (const tile of document.querySelectorAll('.project-card, .capability')) {
   const panel = tile.querySelector('[data-spotlight]');
   function light(event) {

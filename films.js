@@ -46,7 +46,7 @@
     selected = option;
     selected.setAttribute('aria-pressed', 'true');
     title.textContent = option.querySelector('.film-name').textContent;
-    description.textContent = option.dataset.description;
+    description.replaceChildren(option.querySelector('template').content.cloneNode(true));
     video.style.setProperty('--film-aspect', option.dataset.aspect);
     video.poster = option.querySelector('img').src;
     attachSource(option);

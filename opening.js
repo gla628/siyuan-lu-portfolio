@@ -82,7 +82,6 @@
     job.done = true;
     job.element.dataset.buildStage = 'done';
     job.element.style.removeProperty('--build-mask');
-    if (job.element.matches('.role-title')) job.element.dispatchEvent(new Event('assemblyreveal'));
     if (placed) document.dispatchEvent(new CustomEvent('portfolio-cue', { detail: 'assemble' }));
     dirty = true;
   }
@@ -595,4 +594,85 @@
     stop();
     throw error;
   }
+})();
+
+(function cycleHeroTypewriters() {
+  'use strict';
+
+  if (typeof IntersectionObserver !== 'function') return;
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const typewriters = [...document.querySelectorAll('[data-typewriter-source]')].map(prepareTypewriter);
+
+  function prepareTypewriter(original, index) {
+    const line = original.parentElement;
+    const typed = original.cloneNode(true);
+    typed.removeAttribute('data-typewriter-source');
+    const parts = [...typed.children].map(element => ({ element, text: element.textContent }));
+    const sentence = parts.map(part => part.text).join('');
+    const cycle = document.createElement('span');
+    cycle.className = 'hero-role-cycle';
+    cycle.dataset.typingText = sentence;
+    cycle.setAttribute('aria-hidden', 'true');
+    cycle.append(typed);
+    line.append(cycle);
+
+    const hold = 1600;
+    let count = sentence.length;
+    let erasing = true;
+    let delay = hold + index * 420;
+    let visible = false;
+    let timer = 0;
+
+    function step() {
+      count += erasing ? -1 : 1;
+      let remaining = count;
+      for (const { element, text } of parts) {
+        const displayed = text.slice(0, remaining);
+        if (element.textContent !== displayed) element.textContent = displayed;
+        remaining -= displayed.length;
+      }
+
+      if (count === 0) {
+        erasing = false;
+        delay = 180;
+      } else if (count === sentence.length) {
+        erasing = true;
+        delay = hold;
+      } else {
+        delay = erasing ? 45 : 90;
+      }
+      timer = setTimeout(step, delay);
+    }
+
+    function sync() {
+      const animate = !reduced.matches;
+      original.classList.toggle('visually-hidden', animate);
+      cycle.hidden = !animate;
+
+      const entered = !root.dataset.brandEntry || root.dataset.brandEntry === 'entered';
+      const built = !root.dataset.assembly || line.dataset.buildStage === 'done';
+      const running = animate && visible && !document.hidden && entered && built;
+      cycle.toggleAttribute('data-cycling', running);
+      if (running && !timer) timer = setTimeout(step, delay);
+      if (!running) {
+        clearTimeout(timer);
+        timer = 0;
+      }
+    }
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(line);
+    new MutationObserver(sync).observe(line, { attributes: true, attributeFilter: ['data-build-stage'] });
+    return sync;
+  }
+
+  const syncAll = () => typewriters.forEach(sync => sync());
+  document.addEventListener('portfolio-entered', syncAll, { once: true });
+  document.addEventListener('assemblyfallback', syncAll);
+  document.addEventListener('visibilitychange', syncAll);
+  reduced.addEventListener('change', syncAll);
+  syncAll();
 })();
