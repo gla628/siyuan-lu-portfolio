@@ -49,8 +49,11 @@
             listeners.abort();
             revealContent();
           }
-          document.addEventListener('click', release, { capture: true, signal });
-          document.addEventListener('keydown', release, { capture: true, signal });
+          function releaseOnInput() {
+            if (root.dataset.brandEntry !== 'leaving') release();
+          }
+          document.addEventListener('click', releaseOnInput, { capture: true, signal });
+          document.addEventListener('keydown', releaseOnInput, { capture: true, signal });
           document.addEventListener('visibilitychange', () => { if (document.hidden) release(); }, { signal });
           reduced.addEventListener('change', () => { if (reduced.matches) release(); }, { signal });
           return () => {
