@@ -175,6 +175,26 @@ html:is([data-brand-entry="waiting"], [data-brand-entry="playing"], [data-brand-
 .intro-start:active { transform: scale(.972); }
 .intro-start:focus-visible { outline: 2px solid var(--intro-ice); outline-offset: 4px; }
 
+.intro-start[aria-disabled="true"] { cursor: progress; }
+
+.intro-start[aria-disabled="true"]::after {
+  width: .66rem;
+  height: .66rem;
+  margin-inline: -.10rem;
+  border: 1.6px solid #c8d8ff5c;
+  border-top-color: var(--intro-ice);
+  border-radius: 50%;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-start[aria-disabled="true"]::after { animation: intro-loading-spin 1.2s linear infinite; }
+}
+
+@keyframes intro-loading-spin {
+  to { transform: rotate(1turn); }
+}
+
 [data-brand-entry="leaving"] .intro-visual { transform: translateY(-.45rem) scale(1.045); }
 
 @keyframes intro-board-place {

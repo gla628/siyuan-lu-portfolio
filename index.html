@@ -12,12 +12,20 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/type/workroom-display.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/anton-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/type/instrument-serif-italic-latin.woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=56">
-    <link rel="stylesheet" href="home.css?v=38">
+    <script>
+      window.addEventListener('error', event => {
+        const asset = event.target;
+        if (!asset?.hasAttribute?.('data-entry-asset')) return;
+        asset.setAttribute('data-entry-asset-error', '');
+        document.dispatchEvent(new Event('portfolio-entry-asset-error'));
+      }, true);
+    </script>
+    <link rel="stylesheet" href="styles.css?v=56" data-entry-asset>
+    <link rel="stylesheet" href="home.css?v=38" data-entry-asset>
     <link rel="stylesheet" href="research-layers.css?v=11">
-    <link rel="stylesheet" href="portrait.css?v=17">
-    <link rel="stylesheet" href="portrait-masks.css?v=1">
-    <link rel="stylesheet" href="brand-intro.css?v=7">
+    <link rel="stylesheet" href="portrait.css?v=17" data-entry-asset>
+    <link rel="stylesheet" href="portrait-masks.css?v=1" data-entry-asset>
+    <link rel="stylesheet" href="brand-intro.css?v=8" data-entry-asset>
     <script>
       const siteMusicVolume = .10;
 
@@ -63,18 +71,18 @@
       })();
     </script>
     <script src="capabilities.js?v=3" defer></script>
-    <script src="motion.js?v=20" defer></script>
-    <script src="brand-intro.js?v=6" defer></script>
+    <script src="motion.js?v=20" data-entry-asset defer></script>
+    <script src="brand-intro.js?v=6" data-entry-asset defer></script>
     <script src="sound-waveform.js?v=1" defer></script>
-    <script src="sound.js?v=8" defer></script>
+    <script src="sound.js?v=8" data-entry-asset defer></script>
     <script src="workflow.js?v=22" defer></script>
     <script src="research-layers.js?v=12" defer></script>
     <script src="demo.js?v=5" defer></script>
     <script src="samples.js?v=10" defer></script>
     <link rel="stylesheet" href="films.css?v=5">
     <script src="films.js?v=10" defer></script>
-    <script src="opening.js?v=26" defer></script>
-    <script src="portrait.js?v=4" defer></script>
+    <script src="opening.js?v=26" data-entry-asset defer></script>
+    <script src="portrait.js?v=4" data-entry-asset defer></script>
   </head>
   <body id="top">
     <audio id="site-bgm" src="assets/audio/portfolio-bgm.m4a?v=2" preload="metadata" loop hidden></audio>
@@ -93,8 +101,9 @@
           <span class="intro-wordmark-fallback" aria-hidden="true">弈先AI</span>
         </h2>
       </div>
-      <img src="assets/brand/original-mark.png" width="1774" height="887" alt="" data-intro-mark-source decoding="async" hidden>
+      <picture><source type="image/webp" srcset="assets/brand/original-mark.webp"><img src="assets/brand/original-mark.png" width="1774" height="887" alt="" data-intro-mark-source decoding="async" fetchpriority="high" hidden></picture>
       <button type="button" class="intro-start" autofocus><canvas class="intro-button-stone" data-intro-button-stone width="52" height="52" aria-hidden="true"></canvas><span>点此进入作品集</span></button>
+      <span class="visually-hidden" data-intro-status role="status"></span>
     </dialog>
     <script>
       (() => {
@@ -102,10 +111,38 @@
         if (root.dataset.brandEntry !== 'waiting') return;
         const intro = document.querySelector('[data-brand-intro]');
         const start = intro.querySelector('.intro-start');
+        const label = start.querySelector('span');
+        const status = intro.querySelector('[data-intro-status]');
         const music = document.getElementById('site-bgm');
         const cue = document.getElementById('brand-intro-audio');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let scriptsReady = false;
+        let imagesReady = false;
+        let sequenceDone = false;
+        let failed = false;
+        let cueTimer;
         let finishTimer;
+        let slowTimer;
+        const waitForArt = new MutationObserver(tryStartSequence);
+
+        function setStatus(message, retry = false) {
+          label.textContent = message;
+          status.textContent = message;
+          start.setAttribute('aria-disabled', String(!retry));
+          start.toggleAttribute('data-entry-retry', retry);
+        }
+
+        function failEntry() {
+          if (failed || !intro.open || root.dataset.brandEntry === 'leaving') return;
+          failed = true;
+          clearTimeout(cueTimer);
+          clearTimeout(finishTimer);
+          clearTimeout(slowTimer);
+          waitForArt.disconnect();
+          music.pause();
+          cue.pause();
+          setStatus('加载失败，点此重试', true);
+        }
 
         function enterPortfolio() {
           root.dataset.brandEntry = 'entered';
@@ -114,9 +151,11 @@
           document.dispatchEvent(new Event('portfolio-entered'));
         }
 
-        function leaveIntro() {
-          if (root.dataset.brandEntry !== 'playing') return;
-          clearTimeout(finishTimer);
+        function tryLeaveIntro() {
+          if (root.dataset.brandEntry !== 'playing' || failed || !sequenceDone || !imagesReady
+            || music.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+          clearTimeout(slowTimer);
+          if (start.hasAttribute('data-entry-retry')) setStatus('作品集加载中…');
           root.dataset.brandEntry = 'leaving';
           document.dispatchEvent(new Event('portfolio-entering'));
           if (reduced.matches || typeof intro.animate !== 'function') {
@@ -129,43 +168,91 @@
           }).finished.then(enterPortfolio, enterPortfolio);
         }
 
+        function finishSequence() {
+          clearTimeout(finishTimer);
+          waitForArt.disconnect();
+          sequenceDone = true;
+          tryLeaveIntro();
+        }
+
+        function tryStartSequence() {
+          if (root.dataset.brandEntry !== 'playing' || failed || sequenceDone || cueTimer || finishTimer) return;
+          if (!intro.hasAttribute('data-brand-art')) {
+            if (scriptsReady) finishSequence();
+            return;
+          }
+          waitForArt.disconnect();
+          intro.addEventListener('brand-intro-finished', finishSequence, { once: true });
+
+          function beginSequence(offset) {
+            if (!cueTimer || failed) return;
+            clearTimeout(cueTimer);
+            cueTimer = undefined;
+            finishTimer = setTimeout(finishSequence, 3000);
+            intro.dispatchEvent(new CustomEvent('brand-intro-start', { detail: offset }));
+          }
+
+          cueTimer = setTimeout(() => {
+            cue.pause();
+            beginSequence(0);
+          }, 900);
+          cue.volume = .65;
+          cue.play().then(() => beginSequence(cue.currentTime), () => beginSequence(0));
+        }
+
         intro.addEventListener('cancel', event => event.preventDefault());
         start.addEventListener('click', event => {
-          if (!event.isTrusted || root.dataset.brandEntry !== 'waiting') return;
-          root.dataset.brandEntry = 'playing';
-          start.setAttribute('aria-disabled', 'true');
-          if (music) {
-            music.volume = siteMusicVolume;
-            music.play().catch(error => {
-              if (error.name === 'AbortError') return;
-              music.dataset.entryAudio = 'blocked';
-              music.dispatchEvent(new Event('entry-audio-blocked'));
-            });
+          if (!event.isTrusted) return;
+          if (start.hasAttribute('data-entry-retry')) {
+            location.reload();
+            return;
           }
-          if (reduced.matches || !intro.hasAttribute('data-brand-art')) {
+          if (root.dataset.brandEntry !== 'waiting') return;
+          root.dataset.brandEntry = 'playing';
+          setStatus('作品集加载中…');
+          slowTimer = setTimeout(() => setStatus('仍在加载，点此重试', true), 30000);
+          music.volume = siteMusicVolume;
+          music.play().then(tryLeaveIntro, error => {
+            if (error.name === 'AbortError' || failed) return;
+            music.dataset.entryAudio = 'blocked';
+            music.dispatchEvent(new Event('entry-audio-blocked'));
+          });
+
+          if (reduced.matches) {
             document.querySelector('audio[data-sound-cue="choose"]')?.play().catch(() => {});
-            leaveIntro();
+            finishSequence();
             return;
           }
 
-          function beginSequence() {
-            if (!loadTimer) return;
-            clearTimeout(loadTimer);
-            loadTimer = 0;
-            intro.addEventListener('brand-intro-finished', leaveIntro, { once: true });
-            finishTimer = setTimeout(leaveIntro, 3000);
-            intro.dispatchEvent(new CustomEvent('brand-intro-start', { detail: cue.currentTime }));
-          }
-
-          let loadTimer = setTimeout(() => {
-            cue.pause();
-            beginSequence();
-          }, 900);
-          cue.volume = .65;
-          cue.play().then(beginSequence, beginSequence);
+          waitForArt.observe(intro, { attributes: true, attributeFilter: ['data-brand-art'] });
+          tryStartSequence();
         });
+
         try { intro.showModal(); }
-        catch { enterPortfolio(); }
+        catch {
+          enterPortfolio();
+          return;
+        }
+
+        music.addEventListener('canplay', tryLeaveIntro);
+        music.addEventListener('error', failEntry);
+        document.addEventListener('portfolio-entry-asset-error', failEntry);
+        if (music.error || document.querySelector('[data-entry-asset-error]')) {
+          failEntry();
+          return;
+        }
+        music.preload = 'auto';
+
+        document.addEventListener('DOMContentLoaded', () => {
+          if (failed) return;
+          scriptsReady = true;
+          tryStartSequence();
+          const entryImages = document.querySelectorAll('.portrait-proof img, [data-intro-mark-source]');
+          Promise.all(Array.from(entryImages, image => image.decode())).then(() => {
+            imagesReady = true;
+            tryLeaveIntro();
+          }, failEntry);
+        }, { once: true });
       })();
     </script>
     <a class="skip-link" href="#main">跳到正文</a>
@@ -218,8 +305,8 @@
                 <div class="portrait-floor" aria-hidden="true">
                   <div class="portrait-shift">
                     <div class="portrait-proof" data-build="panel">
-                      <div class="portrait-half half-teaching"><div class="registered-print professor-ink"><img src="assets/portrait/professor.png" width="1122" height="1402" alt="" draggable="false" fetchpriority="high"></div></div>
-                      <div class="portrait-half half-development"><div class="silver-letters"></div><div class="type-paper"><img src="assets/portrait/coder.png" width="1600" height="2000" alt="" draggable="false" fetchpriority="high"></div></div>
+                      <div class="portrait-half half-teaching"><div class="registered-print professor-ink"><picture><source type="image/webp" srcset="assets/portrait/professor.webp"><img src="assets/portrait/professor.png" width="1122" height="1402" alt="" draggable="false" fetchpriority="high"></picture></div></div>
+                      <div class="portrait-half half-development"><div class="silver-letters"></div><div class="type-paper"><picture><source type="image/webp" srcset="assets/portrait/coder.webp"><img src="assets/portrait/coder.png" width="1600" height="2000" alt="" draggable="false" fetchpriority="high"></picture></div></div>
                     </div>
                   </div>
                 </div>
