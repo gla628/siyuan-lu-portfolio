@@ -18,18 +18,18 @@
   padding: .42rem;
   border: 1px solid var(--hairline);
   border-radius: .45rem;
-  background: #121a31;
+  background: #15213d;
   color: var(--night-text);
   text-align: left;
 }
 .film-option:hover {
   border-color: #b0a1e2;
-  background: #202542;
+  background: #273055;
 }
 .film-option:target { outline: 2px solid var(--lilac); outline-offset: 2px; }
 .film-option[aria-pressed="true"] {
   border-color: var(--lilac-strong);
-  background: #2a2b4d;
+  background: #333864;
 }
 .film-option img {
   display: block;

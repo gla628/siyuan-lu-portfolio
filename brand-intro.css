@@ -1,6 +1,6 @@
 html:is([data-brand-entry="waiting"], [data-brand-entry="playing"], [data-brand-entry="leaving"]) {
   overflow: hidden;
-  background-color: #0d142a;
+  background-color: var(--night-deep);
 }
 
 .brand-intro {
@@ -20,9 +20,9 @@ html:is([data-brand-entry="waiting"], [data-brand-entry="playing"], [data-brand-
   overscroll-behavior: contain;
   color: #f6f4fb;
   background:
-    radial-gradient(ellipse 64% 46rem at 86% 10rem, #443079, transparent 69%),
-    radial-gradient(ellipse 63% 45rem at 14% 0, #163861, transparent 73%),
-    linear-gradient(#0d142a, #151d39 55%, #121b31);
+    radial-gradient(ellipse 64% 46rem at 86% 10rem, var(--violet-halo), transparent 69%),
+    radial-gradient(ellipse 63% 45rem at 14% 0, var(--blue-halo), transparent 73%),
+    var(--night-field);
   color-scheme: dark;
 }
 
@@ -143,7 +143,7 @@ html:is([data-brand-entry="waiting"], [data-brand-entry="playing"], [data-brand-
   border: 1px solid #b8c8f2ab;
   border-radius: 999px;
   color: #f6f4fb;
-  background: linear-gradient(148deg, #39476eed, #252c53ee 49%, #1a2341f2);
+  background: linear-gradient(148deg, #42598ced, #2c396bee 49%, #1f2d53f2);
   box-shadow: inset 0 1px 0 #dbe4ff38, inset 0 -1px 0 #7c79bb43, 0 0 1.45rem #a393fa36, 0 .32rem 1.05rem #070b2182;
   font-weight: 750;
   line-height: 1.2;

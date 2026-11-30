@@ -4,13 +4,13 @@
   background: none;
 }
 .research-diagram [data-research-layer="lead"], .research-diagram [data-research-theme="lead"] {
-  --sheet-ink: #a6d0ff;
-  --sheet-rgb: 126 187 255;
+  --sheet-ink: #add7ff;
+  --sheet-rgb: 125 194 255;
   --sheet-depth-order: 1;
 }
 .research-diagram [data-research-layer="market"], .research-diagram [data-research-theme="market"] {
-  --sheet-ink: #d1bdff;
-  --sheet-rgb: 184 153 255;
+  --sheet-ink: #d0c5ff;
+  --sheet-rgb: 183 163 255;
   --sheet-depth-order: 0;
   --sheet-offset: -1rem;
 }
@@ -61,7 +61,7 @@
   padding: .2rem .62rem;
   border: 1px solid #849ec969;
   border-radius: .35rem;
-  background: linear-gradient(90deg, #385578 var(--play-progress, 0%), #1a2847 var(--play-progress, 0%));
+  background: linear-gradient(90deg, #3c6896 var(--play-progress, 0%), #1f335b var(--play-progress, 0%));
   color: #eef5ff;
   font: inherit;
   font-size: .77rem;
@@ -127,7 +127,7 @@
   padding: .1rem .42rem;
   border: 1px solid rgb(var(--sheet-rgb) / .48);
   border-radius: .18rem;
-  background: #162341;
+  background: #1a2d53;
   color: var(--sheet-ink);
   font-size: .78rem;
   font-weight: 650;

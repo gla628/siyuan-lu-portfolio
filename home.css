@@ -40,7 +40,7 @@
 
 .home-header {
   border-bottom: 0;
-  background: #151c2df5;
+  background: #1a2337f5;
 }
 .home-header .header-inner { grid-template-columns: minmax(14rem, 1fr) auto minmax(6.5rem, 1fr); gap: 0 1rem; }
 .home-header .brand { min-height: 2.75rem; border-radius: .3rem; letter-spacing: -.025em; }
@@ -105,13 +105,13 @@
   padding: .24rem .56rem .24rem .26rem;
   border: 1px solid #a5b0e84a;
   border-radius: 2rem .75rem .75rem 2rem;
-  background: linear-gradient(120deg, #252941, #171d31 67%);
+  background: linear-gradient(120deg, #2e3554, #1c253d 67%);
   color: #eceeff;
   text-align: left;
   white-space: nowrap;
 }
 .site-sound[hidden] { display: none; }
-.site-sound:hover { border-color: #c0aff58c; background: #252941; }
+.site-sound:hover { border-color: #c0aff58c; background: #2e3554; }
 .sound-record {
   --sound-progress: 0deg;
   position: relative;
@@ -353,7 +353,7 @@ html[data-assembly="boot"] { scroll-behavior: auto; }
   border: 1px solid var(--hairline);
   border-color: color-mix(in srgb, var(--card-accent) 33%, transparent);
   border-radius: .45rem;
-  background: #172039e8;
+  background: var(--night-card);
   transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
 }
 .capability-card[data-tone="warm"] { --card-accent: var(--warm); }
@@ -389,13 +389,13 @@ html[data-assembly="boot"] { scroll-behavior: auto; }
   position: relative;
   isolation: isolate;
   padding: clamp(1rem, 2.3vw, 1.6rem) clamp(1.68rem, 4.6vw, 4rem);
-  border: 1px solid #858dc64f;
+  border: 1px solid #889de74f;
   border-radius: .8rem;
   background:
-    radial-gradient(ellipse at 49% 10%, #2948865e, transparent 64%),
-    radial-gradient(ellipse at 86% 72%, #4b2b743c, transparent 68%),
+    radial-gradient(ellipse at 49% 10%, #2659ab5e, transparent 64%),
+    radial-gradient(ellipse at 86% 72%, #58379b3c, transparent 68%),
     repeating-linear-gradient(0deg, #a4b9ea0b 0 1px, transparent 1px 27px),
-    repeating-linear-gradient(90deg, #a4b9ea0b 0 1px, transparent 1px 27px), #10182e70;
+    repeating-linear-gradient(90deg, #a4b9ea0b 0 1px, transparent 1px 27px), #121e3970;
 }
 .process-lines { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .university-structure { position: relative; z-index: 1; display: grid; gap: clamp(1.45rem, 3vw, 2.45rem); }
@@ -409,12 +409,12 @@ html[data-assembly="boot"] { scroll-behavior: auto; }
   padding: .63rem .8rem;
   border: 1px solid var(--node-edge);
   border-radius: .46rem;
-  background: #171f38f3;
+  background: #1b2747f3;
   color: #e5ebfb;
   text-align: start;
   transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
 }
-.process-node[data-reached] { --node-edge: #94b9ffac; background: #202f50; box-shadow: 0 0 18px #81aaff35; }
+.process-node[data-reached] { --node-edge: #98bfffac; background: #263d67; box-shadow: 0 0 18px #81aaff35; }
 .process-node[data-current] { --node-edge: #b9ddff; box-shadow: 0 0 24px #7cbaff6b; }
 .process-node[data-reached]:is([data-university-linked], [data-skill-linked], [data-research-linked]) {
   --node-edge: #b3a5f5;
@@ -424,14 +424,14 @@ html[data-assembly="boot"] { scroll-behavior: auto; }
 .capability-card:is([data-capability-hover], [data-capability-touch], :has(:focus-visible)) {
   --node-edge: #a6edff;
   border-color: var(--node-edge);
-  background: #29496d;
+  background: #2c5c8b;
   box-shadow: inset 0 0 25px #8dc9ff37, 0 0 22px #7fb9ff75;
 }
 .process-map:is([data-university-mode="playing"], [data-skill-mode="playing"]) .process-node > * { transition: opacity 150ms ease; }
 .process-map:is([data-university-mode="waiting"], [data-university-mode="playing"], [data-skill-mode="waiting"], [data-skill-mode="playing"]) .process-node:not([data-reached]) {
   --node-edge: #a3b5e028;
   border-style: dashed;
-  background: #131c2f29;
+  background: #17233b29;
 }
 .process-node:disabled { cursor: default; }
 .process-map:is([data-university-mode="waiting"], [data-university-mode="playing"], [data-skill-mode="waiting"], [data-skill-mode="playing"]) .process-node:not([data-reached]) > *,

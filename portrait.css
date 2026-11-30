@@ -175,7 +175,7 @@
 }
 .type-paper {
   isolation: isolate;
-  background: radial-gradient(ellipse 66% 78% at 51% 52%, #e7eaf0 0%, #d5dfea 46%, #b2c2d5 76%, #91a2bd 100%);
+  background: radial-gradient(ellipse 66% 78% at 51% 52%, #e7eaf0 0%, #d5dfea 46%, #b3c5da 76%, #96afd1 100%);
   -webkit-mask: var(--mask-code-paper) center / 100% 100% no-repeat;
   mask: var(--mask-code-paper) center / 100% 100% no-repeat;
 }

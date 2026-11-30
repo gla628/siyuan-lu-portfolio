@@ -16,9 +16,14 @@
   --ink: #202139;
   --muted: #5d5b71;
   --line: #d8d4e4;
-  --night: #12172b;
+  --night: #151d35;
+  --night-deep: #0e1834;
+  --night-field: linear-gradient(var(--night-deep), #182548 55%, #15223d);
+  --blue-halo: #14487d;
+  --violet-halo: #4f3da0;
+  --night-card: #1b2948e8;
   --night-text: #faf7ff;
-  --night-muted: #b7bdd5;
+  --night-muted: #b9c3de;
   --lilac: #d7cbff;
   --lilac-strong: #bdb0ff;
   --warm: #f1ccaa;
@@ -48,7 +53,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   z-index: 5;
   top: 0;
   border-bottom: 1px solid #ffffff20;
-  background: #12172bf2;
+  background: #151d35f2;
   color: var(--night-text);
   backdrop-filter: blur(18px);
 }
@@ -99,9 +104,9 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   isolation: isolate;
   overflow: clip;
   background:
-    radial-gradient(ellipse at 18% 6%, #304a9262, transparent 45%),
-    radial-gradient(ellipse at 81% 13%, #594097ad, transparent 62%),
-    radial-gradient(ellipse at 108% 86%, #2d7a824f, transparent 59%), var(--night);
+    radial-gradient(ellipse at 18% 6%, #2d5aba62, transparent 45%),
+    radial-gradient(ellipse at 81% 13%, #614dc3ad, transparent 62%),
+    radial-gradient(ellipse at 108% 86%, #1791994f, transparent 59%), var(--night);
   color: var(--night-text);
 }
 .ambient-sky {
@@ -121,10 +126,10 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   isolation: isolate;
   overflow: clip;
   background:
-    radial-gradient(ellipse 64% 46rem at 86% 10rem, #443079, transparent 69%),
-    radial-gradient(ellipse 63% 45rem at 14% 0, #163861, transparent 73%),
-    radial-gradient(ellipse 65% 40rem at 98% 57%, #16426194, transparent 82%),
-    linear-gradient(#0d142a, #151d39 55%, #121b31);
+    radial-gradient(ellipse 64% 46rem at 86% 10rem, var(--violet-halo), transparent 69%),
+    radial-gradient(ellipse 63% 45rem at 14% 0, var(--blue-halo), transparent 73%),
+    radial-gradient(ellipse 65% 40rem at 98% 57%, #11547c94, transparent 82%),
+    var(--night-field);
 }
 .home-field > .ambient-sky {
   position: sticky;
@@ -144,9 +149,9 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   pointer-events: none;
   opacity: .73;
   background:
-    radial-gradient(ellipse at 69% 33%, #8053e58c, transparent 31%),
-    radial-gradient(ellipse at 41% 54%, #4f75f068, transparent 44%),
-    radial-gradient(ellipse at 91% 65%, #5dd6db63, transparent 31%);
+    radial-gradient(ellipse at 69% 33%, #8b63f28c, transparent 31%),
+    radial-gradient(ellipse at 41% 54%, #5687fa68, transparent 44%),
+    radial-gradient(ellipse at 91% 65%, #5bdbe563, transparent 31%);
   filter: blur(27px);
   animation: aura-drift 9s ease-in-out alternate infinite;
 }
@@ -156,15 +161,15 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   height: clamp(46rem, 92svh, 58rem);
   opacity: .57;
   background:
-    radial-gradient(ellipse at 69% 33%, #8952ee91, transparent 31%),
-    radial-gradient(ellipse at 41% 54%, #4a77ee79, transparent 44%),
-    radial-gradient(ellipse at 91% 65%, #49d4ed64, transparent 31%);
+    radial-gradient(ellipse at 69% 33%, #9163f891, transparent 31%),
+    radial-gradient(ellipse at 41% 54%, #5285f979, transparent 44%),
+    radial-gradient(ellipse at 91% 65%, #39d7f064, transparent 31%);
   mask-image: linear-gradient(#000 51%, #000b 69%, transparent 96%);
 }
 .case-banner::after { animation-duration: 5s; animation-iteration-count: 1; }
 .case-banner-rag::after {
-  background: radial-gradient(ellipse at 66% 36%, #48ada16b, transparent 39%),
-    radial-gradient(ellipse at 81% 70%, #528ff46b, transparent 38%);
+  background: radial-gradient(ellipse at 66% 36%, #4fbdb16b, transparent 39%),
+    radial-gradient(ellipse at 81% 70%, #5d9cff6b, transparent 38%);
 }
 @keyframes aura-drift {
   from { transform: translate3d(-4%, -2%, 0) scale(1.02); }
@@ -374,14 +379,14 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 
 /* Project samples and career records share the indigo, lilac and mint of the hero. */
 .night-continuum, .detail-night {
-  --night-copy: #c2cce0;
-  --minor: #aab9d3;
-  --hairline: #b5c8f332;
+  --night-copy: #c8d2e8;
+  --minor: #aabfde;
+  --hairline: #b1cafb32;
   position: relative;
   isolation: isolate;
   color: #f2f4ff;
   color-scheme: dark;
-  background-color: #0e152b;
+  background-color: #101a35;
 }
 .night-continuum { --chapter-gap: 5rem; }
 .home-field .night-continuum { background-color: transparent; }
@@ -408,8 +413,8 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   mask-image: linear-gradient(transparent, #000 var(--chapter-fade), #000 calc(100% - var(--chapter-fade)), transparent);
 }
 .work-chapter::before {
-  background: radial-gradient(ellipse 60% 44% at 21% 36%, #46317b66, transparent 90%),
-              radial-gradient(ellipse 54% 39% at 95% 76%, #135e693b, transparent 92%);
+  background: radial-gradient(ellipse 60% 44% at 21% 36%, #513ea266, transparent 90%),
+              radial-gradient(ellipse 54% 39% at 95% 76%, #1676813b, transparent 92%);
 }
 .work-chapter > .container, .career-chapter > .container { position: relative; }
 .orbital-traces {
@@ -455,7 +460,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   overflow: hidden;
   border: 1px solid var(--hairline);
   border-radius: .85rem;
-  background: #15192d;
+  background: #191f38;
 }
 .contact-card img { display: block; inline-size: 100%; block-size: auto; }
 .agent-case p,
@@ -525,9 +530,9 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   border: 1px solid var(--hairline);
   border-left-color: #b8a7ef;
   border-radius: .45rem;
-  background: #172039e8;
+  background: var(--night-card);
 }
-.marketing-artifact + .marketing-artifact { border-left-color: #8fdcca; background: #162b37e8; }
+.marketing-artifact + .marketing-artifact { border-left-color: #8fdcca; background: #1c3745e8; }
 .marketing-artifact h5 { margin: 0 0 .44rem; color: var(--lilac); font-size: .86rem; font-weight: 620; }
 .marketing-artifact + .marketing-artifact h5, .marketing-artifact .marketing-topics { color: var(--teal); }
 .marketing-artifact strong { color: var(--night-text); font-size: 1.06rem; font-weight: 650; }
@@ -614,7 +619,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .capture-actions { display: flex; gap: .5rem; }
 .capture-hint { margin: .45rem .15rem 0; color: #d5e8ec; font-size: .875rem; }
 .capture-scroll:not([data-original-size]) + .capture-hint { display: none; }
-.career-chapter::before { background: radial-gradient(ellipse at 1% 63%, #30376a69, transparent 68%); }
+.career-chapter::before { background: radial-gradient(ellipse at 1% 63%, #38468a69, transparent 68%); }
 .career-chapter .orbital-traces { width: 52%; transform: scaleY(-1); opacity: .83; }
 .career-body { position: relative; isolation: isolate; }
 .career-watermark {
@@ -671,6 +676,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .role-period { margin-top: .32rem; color: var(--minor); font-size: .875rem; letter-spacing: .045em; font-variant-numeric: tabular-nums; }
 .career-role h3 { margin-top: .5rem; font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.4; letter-spacing: -.04em; }
 .role-awards {
+  --award-line-height: 1.48;
   display: grid;
   gap: .3rem;
   margin: .62rem 0 0;
@@ -678,17 +684,18 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   list-style: disc;
   color: #f0dbc2;
   font-size: clamp(1rem, 1.25vw, 1.125rem);
-  line-height: 1.48;
+  line-height: var(--award-line-height);
 }
 .role-awards li::marker { color: #e5b990; font-size: .8em; }
 .award-lettering { color: #f4d191; font-weight: 650; }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .award-lettering {
     display: inline-block;
+    vertical-align: top;
     max-width: 100%;
     background:
-      linear-gradient(112deg, transparent 37%, #fff6d112 44%, #fff8e4 50%, #ffeab171 55%, transparent 63%) 145% 0 / 240% 100% no-repeat,
-      linear-gradient(180deg, #fff0c8 7%, #f5cc7d 55%, #e2ae5d 100%) 0 0 / 100% 100% no-repeat;
+      linear-gradient(112deg, transparent 37%, #fff6d112 44%, #fff8e4 50%, #ffeab171 55%, transparent 63%) 145% 0 / 240% calc(var(--award-line-height) * 1em) repeat-y,
+      linear-gradient(180deg, #fff0c8 7%, #f5cc7d 55%, #e2ae5d 100%) 0 0 / 100% calc(var(--award-line-height) * 1em) repeat-y;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -719,7 +726,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   padding: clamp(.85rem, 1.65vw, 1.4rem);
   border: 1px solid #a1a2f15b;
   border-radius: .7rem;
-  background: linear-gradient(115deg, #23294aed, #1b1d3af2);
+  background: linear-gradient(115deg, #2a355fed, #20254af2);
 }
 .career-work > p, .career-note p { margin-top: .5rem; color: var(--night-copy); line-height: 1.8; }
 .career-work > p:first-child { margin-top: 0; }
@@ -727,7 +734,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .career-work strong { color: #a5eadf; font-weight: 650; }
 .quality-metrics, .duration-chart {
   border: 1px solid #b9ace445;
-  background: linear-gradient(110deg, #26284186, #1b243a73);
+  background: linear-gradient(110deg, #2f345486, #212e4a73);
 }
 .quality-metrics { display: grid; grid-template-columns: 1fr .8fr 1.32fr; margin: 1.25rem 0; padding: 1rem clamp(.82rem, 2vw, 1.5rem); border-radius: .66rem; }
 .quality-metrics div + div { padding-left: clamp(.7rem, 1.6vw, 1.4rem); border-left: 1px solid var(--hairline); }
@@ -792,9 +799,9 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 @keyframes draw-duration { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .duration-chart p { margin-top: .96rem; padding-top: .18rem; color: #c5cddd; font-size: .89rem; }
 .duration-chart p strong { color: #e6dcff; }
-.detail-night { --line: #a9b6d83d; --muted: #bdc9dd; background: radial-gradient(ellipse at 84% 68%, #38335955, transparent 60%), #10182d; }
-.case-demo-band { background: radial-gradient(ellipse at 16% 0, #38365e9c, transparent 70%), #131a31; }
-.rag-demo-band { background: radial-gradient(ellipse at 13% 0, #23545286, transparent 69%), #122331; }
+.detail-night { --line: #a9b6d83d; --muted: #bdc9dd; background: radial-gradient(ellipse at 84% 68%, #43427455, transparent 60%), #121e38; }
+.case-demo-band { background: radial-gradient(ellipse at 16% 0, #43457a9c, transparent 70%), #16213e; }
+.rag-demo-band { background: radial-gradient(ellipse at 13% 0, #2b686486, transparent 69%), #172c3d; }
 .case-notes { position: relative; }
 .case-note h3 { color: #d7caff; }
 .case-note p strong { color: #a4eadb; }
