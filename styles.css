@@ -10,6 +10,12 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Noto Serif SC Quote";
+  src: url("assets/type/noto-serif-sc-quote-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --paper: #f2eff8;
@@ -455,14 +461,132 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .capability-section h4 { margin: 0; font-size: clamp(1.12rem, 1.8vw, 1.49rem); line-height: 1.35; font-weight: 680; }
 .capability-description { max-width: 48rem; margin-bottom: clamp(1.1rem, 2.1vw, 1.8rem); color: #f2f4ff; font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.78; }
 .capability-description strong { color: var(--lilac); font-weight: 700; }
-.contact-card {
-  max-inline-size: 48rem;
-  overflow: hidden;
-  border: 1px solid var(--hairline);
-  border-radius: .85rem;
-  background: #191f38;
+.night-continuum > .work-chapter.contact-close {
+  --contact-rule: #acbbeb45;
+  padding-block-end: clamp(2.5rem, 4vw, 4rem);
+  overflow: clip;
+  color: #f5f5fa;
+  background: #080b13;
 }
-.contact-card img { display: block; inline-size: 100%; block-size: auto; }
+.work-chapter.contact-close::before {
+  background-image: linear-gradient(90deg, #b2c5f50b 1px, transparent 1px),
+                    linear-gradient(#b2c5f509 1px, transparent 1px);
+  background-size: max(8.33vw, 4.5rem) clamp(5.5rem, 8vw, 8rem);
+  mask-image: none;
+}
+.contact-close::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(67vw, 65rem);
+  aspect-ratio: 1;
+  top: 3.5rem;
+  right: max(-19vw, -21rem);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 37% 13%, #abb8d5 0%, #7889af 5%, #495776 14%, #273149 30%, #101726 51%, #060910 72%);
+  box-shadow: inset 1px 2px 2px #d4dcff78, inset -2.5rem -4rem 8rem #03050bc9;
+  pointer-events: none;
+}
+.contact-close .chapter-heading {
+  margin-bottom: 0;
+  color: var(--night-text);
+}
+.contact-details dt span {
+  color: #b6bfd7;
+  font: 450 .74rem/1.4 var(--data-font, monospace);
+}
+.contact-invite {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-block: clamp(3rem, 5.3vw, 5rem) 1.35rem;
+  font: 830 clamp(4.4rem, 8.8vw, 8.8rem)/.9 Geist, var(--body-font);
+  letter-spacing: -.075em;
+}
+.contact-invite em {
+  margin-top: .035em;
+  color: #a1baff;
+  font: italic 400 1.16em/.91 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.04em;
+  transition: color .18s ease;
+}
+.contact-invite:is(:hover, :focus-visible) em { color: #d9e5ff; }
+.contact-intro p { color: #d7dceb; font-size: clamp(.9rem, 1.3vw, 1.12rem); }
+.contact-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(2.5rem, 4.4vw, 4.25rem);
+  padding-top: 1.65rem;
+  border-top: 1px solid var(--contact-rule);
+}
+.contact-details > div {
+  position: relative;
+  min-width: 0;
+  padding-inline: clamp(1rem, 2.5vw, 2.25rem);
+}
+.contact-details > div + div::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--contact-rule);
+}
+.contact-details dt { margin-bottom: .8rem; color: #c3cadb; font-size: .82rem; }
+.contact-details dd { font-size: clamp(1.05rem, 1.55vw, 1.4rem); font-weight: 580; line-height: 1.55; }
+.contact-details .contact-id { font-size: clamp(1.6rem, 2.2vw, 2rem); letter-spacing: -.035em; user-select: all; }
+.contact-copy {
+  min-height: 2.75rem;
+  padding: .35rem 0;
+  border: 0;
+  background: transparent;
+  color: #b6caff;
+  font: 550 .85rem/1.5 var(--body-font);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.contact-copy:hover { color: white; }
+.contact-feedback { margin-left: .45rem; color: #dbe4fe; font-size: .79rem; font-weight: 450; }
+.contact-footer {
+  border: 0;
+  padding-block: .75rem clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+}
+.contact-quote {
+  color: var(--night-copy, #d2d6ec);
+  font: 500 clamp(1.15rem, 1rem + .75vw, 1.7rem)/1.85 "Noto Serif SC Quote", "Songti SC", SimSun, serif;
+  letter-spacing: .08em;
+}
+.contact-quote::before {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin: 0 auto 1.25rem;
+  background: linear-gradient(90deg, var(--space-blue), var(--space-violet));
+}
+.contact-quote span { display: inline-block; }
+.contact-quote span:last-child { color: var(--lilac); }
+.contact-translation {
+  margin-top: .75rem;
+  color: var(--space-steel);
+  font: italic 400 clamp(1.0625rem, .98rem + .24vw, 1.2rem)/1.65 Georgia, "Times New Roman", serif;
+  letter-spacing: .02em;
+  word-spacing: .05em;
+  text-wrap: balance;
+}
+@media (max-width: 42rem) {
+  .contact-close::after { width: 100vw; right: -52vw; top: 3.7rem; opacity: .78; }
+  .contact-invite { font-size: clamp(3.4rem, 14vw, 5.25rem); }
+  .contact-intro p { max-width: 79%; }
+  .contact-details { grid-template-columns: 1fr; grid-auto-rows: 1fr; margin-top: 2rem; padding-top: 0; }
+  .contact-details > div { padding-block: 1rem; }
+  .contact-details > div + div::before { inset: 0 0 auto; width: 100%; height: 1px; }
+  .contact-details dt { margin-bottom: .4rem; }
+}
+@media (max-width: 30rem) {
+  .contact-quote span { display: block; }
+}
 .agent-case p,
 .research-case > p { margin-top: .4rem; color: var(--night-copy); }
 .work-link {

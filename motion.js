@@ -2,19 +2,104 @@
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
+// A small, static sky chart for the three projects in this chapter.
+(function drawProjectStarChart() {
+  const canvas = document.querySelector('.project-star-chart');
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(canvas.width / 460, canvas.height / 148);
+
+  const gridInk = ctx.createRadialGradient(273, 72, 16, 273, 72, 206);
+  gridInk.addColorStop(0, '#a6aad34f');
+  gridInk.addColorStop(.66, '#9aa6d32e');
+  gridInk.addColorStop(1, '#9aa6d300');
+  ctx.strokeStyle = gridInk;
+  ctx.lineWidth = .65;
+  ctx.beginPath();
+  for (const offset of [-50, -14, 22, 58]) {
+    ctx.moveTo(2, 103 + offset);
+    ctx.bezierCurveTo(140, 119 + offset, 332, 83 + offset, 458, 9 + offset);
+  }
+  for (const x of [70, 149, 228, 307, 386]) {
+    ctx.moveTo(x - 36, -8);
+    ctx.bezierCurveTo(x - 10, 33, x + 7, 90, x + 14, 152);
+  }
+  ctx.stroke();
+
+  function trace(points) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.stroke();
+  }
+  const stars = [
+    { x: 98, y: 96, tint: '#accaff', size: 1.9 },
+    { x: 252, y: 38, tint: '#faf0db', size: 2.6 },
+    { x: 339, y: 85, tint: '#c3b4ff', size: 2.2 },
+  ];
+  ctx.lineWidth = .85;
+  ctx.strokeStyle = '#bbccff99';
+  trace([[64,82], [98,96], [158,74], [184,82], [252,38], [285,59], [339,85], [389,56]]);
+  ctx.setLineDash([2, 5]);
+  ctx.strokeStyle = '#b9b8e24f';
+  trace([[98,96], [216,112], [339,85]]);
+  ctx.setLineDash([]);
+
+  for (const [x,y,r] of [[64,82,1.4],[158,74,1.4],[184,82,1.65],[285,59,1.4],[389,56,1.6],
+       [45,109,.8],[83,40,.8],[119,59,1],[133,112,.8],[196,29,1],[216,112,1.2],
+       [227,65,.85],[277,102,.8],[307,30,1],[362,107,.85],[381,32,1],[419,65,.8]]) {
+    ctx.fillStyle = r > 1 ? '#cad8fc' : '#afbde8aa';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const {x, y, tint, size} of stars) {
+    const radius = size * 7;
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    halo.addColorStop(0, tint);
+    halo.addColorStop(.18, tint + '78');
+    halo.addColorStop(.54, tint + '18');
+    halo.addColorStop(1, tint + '00');
+    ctx.fillStyle = halo;
+    ctx.fillRect(x-radius, y-radius, radius*2, radius*2);
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.moveTo(x, y-size*4.2);
+    ctx.quadraticCurveTo(x+.5, y-.5, x+size*3.3, y);
+    ctx.quadraticCurveTo(x+.5, y+.5, x, y+size*4.2);
+    ctx.quadraticCurveTo(x-.5, y+.5, x-size*3.3, y);
+    ctx.quadraticCurveTo(x-.5, y-.5, x, y-size*4.2);
+    ctx.fill();
+    ctx.fillStyle = '#fbfaff';
+    ctx.beginPath();
+    ctx.arc(x, y, size*.72, 0, Math.PI*2);
+    ctx.fill();
+  }
+})();
+
 const homeCometCycle = 7480;
 // Delay and duration in milliseconds, then start position and travel in viewport fractions.
 // Alternate broad sweeps with short routes in the gutters beside the chapter content.
 const homeCometRoutes = [
+  [35, 450, .091, .53, -.078, .107],
   [170, 490, .90, .15, -.36, .29],
+  [530, 495, .43, .45, -.31, .23],
   [890, 455, 1.006, .37, -.077, .092],
+  [1260, 455, .098, .26, -.105, .12],
   [1650, 515, .65, .36, -.40, .27],
+  [2030, 490, .84, .12, -.32, .24],
   [2390, 440, .075, .16, -.087, .095],
+  [2770, 465, 1.006, .48, -.084, .115],
   [3170, 465, .94, .57, -.36, .25],
+  [3520, 480, .49, .28, -.35, .26],
   [3860, 520, 1.006, .69, -.078, .098],
+  [4270, 495, .092, .71, -.091, .112],
   [4700, 475, .55, .57, -.41, .27],
+  [5055, 470, .88, .39, -.33, .23],
   [5410, 500, .080, .62, -.087, .11],
+  [5790, 505, 1.006, .28, -.083, .101],
   [6190, 450, .78, .18, -.37, .20],
+  [6540, 500, .56, .59, -.38, .25],
   [6900, 490, 1.007, .18, -.079, .093]
 ];
 
@@ -24,7 +109,7 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
   const continuousSky = field.matches('.home-field, .brand-intro');
   const colors = field.dataset.ambient === 'teal'
     ? ['172,247,226', '146,190,255', '255,219,178']
-    : ['209,187,255', '169,204,255', '255,215,180'];
+    : ['191,154,255', '141,191,255', '224,229,255'];
   let size;
   let visible = !('IntersectionObserver' in window);
   let frame = 0;

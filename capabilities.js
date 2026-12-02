@@ -6,12 +6,14 @@
 
   const viewport = marquee.querySelector('.capability-rail');
   const cards = marquee.querySelector('.capability-cards');
+  const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const copy = cards.cloneNode(true);
   copy.setAttribute('aria-hidden', 'true');
-  copy.querySelectorAll('a').forEach(link => { link.tabIndex = -1; });
+  for (const card of copy.children) card.removeAttribute('id');
   cards.after(copy);
 
+  let paused = [...cards.children].some(card => location.hash === `#${card.id}`);
   let visible = false;
   let hovering = false;
   let touching = false;
@@ -34,8 +36,10 @@
   function syncPlayback() {
     const focused = document.activeElement;
     const keyboardFocus = viewport.contains(focused) && focused.matches(':focus-visible');
-    const playing = cycleWidth > 0 && visible && !reducedMotion.matches && !touching &&
-      !keyboardFocus && !document.hidden;
+    const entered = !root.dataset.brandEntry || root.dataset.brandEntry === 'entered';
+    const revealed = !root.hasAttribute('data-assembly') || viewport.dataset.buildStage === 'done';
+    const playing = entered && revealed && cycleWidth > 0 && visible && !paused &&
+      !reducedMotion.matches && !touching && !keyboardFocus && !document.hidden;
     if (playing && !frame) {
       position = viewport.scrollLeft % cycleWidth;
       lastTime = performance.now();
@@ -47,6 +51,7 @@
   }
 
   function syncMotionPreference() {
+    copy.hidden = reducedMotion.matches;
     viewport.toggleAttribute('data-autoplay', !reducedMotion.matches);
     syncPlayback();
   }
@@ -68,6 +73,11 @@
   viewport.addEventListener('focusin', syncPlayback);
   viewport.addEventListener('focusout', () => requestAnimationFrame(syncPlayback));
   viewport.addEventListener('keydown', () => requestAnimationFrame(syncPlayback));
+  viewport.addEventListener('click', event => {
+    if (reducedMotion.matches || !event.target.closest('.capability-card')) return;
+    paused = !paused;
+    syncPlayback();
+  });
   viewport.addEventListener('touchstart', event => {
     clearTimeout(touchTimer);
     touchedCard?.removeAttribute('data-capability-touch');
@@ -88,6 +98,10 @@
   viewport.addEventListener('touchend', resumeAfterSwipe, { passive: true });
   viewport.addEventListener('touchcancel', resumeAfterSwipe, { passive: true });
   document.addEventListener('visibilitychange', syncPlayback);
+
+  const assembly = new MutationObserver(syncPlayback);
+  assembly.observe(root, { attributeFilter: ['data-assembly', 'data-brand-entry'] });
+  assembly.observe(viewport, { attributeFilter: ['data-build-stage'] });
 
   new ResizeObserver(() => {
     cycleWidth = cards.getBoundingClientRect().width;

@@ -1,3 +1,20 @@
+const drawConnectionCursor = (() => {
+  const pointer = new Path2D('M 0 0 L 20 10 L 12 12 L 16 21 L 12 23 L 7 14 L 2 21 Z');
+  return (ink, point, color) => {
+    ink.save();
+    ink.translate(point.x, point.y);
+    ink.globalAlpha = 1;
+    ink.strokeStyle = '#f3f4ff';
+    ink.fillStyle = color;
+    ink.lineWidth = 1.35;
+    ink.shadowColor = color;
+    ink.shadowBlur = 6;
+    ink.fill(pointer);
+    ink.stroke(pointer);
+    ink.restore();
+  };
+})();
+
 (() => {
   'use strict';
 
@@ -243,7 +260,8 @@
         ink.setLineDash([]);
 
         if (amount < 1) {
-          spark(tip.end, color, .94, 3.2);
+          if (document.documentElement.dataset.assembly === 'live') drawConnectionCursor(ink, tip.end, color);
+          else spark(tip.end, color, .94, 3.2);
         } else {
           const arrow = trace(route, .96, false);
           const angle = Math.atan2(arrow.end.y - arrow.from.y, arrow.end.x - arrow.from.x);
@@ -342,6 +360,12 @@
       sync();
     }
 
+    function startWhenDrawn() {
+      const pending = document.documentElement.hasAttribute('data-assembly') && map.dataset.buildStage !== 'done';
+      if (visible && mode === 'waiting' && !pending) start();
+      else sync();
+    }
+
     for (const [id, node] of Object.entries(elements)) {
       node.addEventListener('pointerenter', event => {
         if (event.pointerType !== 'mouse' || node.disabled) return;
@@ -380,10 +404,13 @@
     if ('IntersectionObserver' in window) {
       const viewport = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && mode === 'waiting') start();
-        else sync();
+        startWhenDrawn();
       }, { rootMargin: '0px 0px -48px 0px' });
       viewport.observe(map);
+      new MutationObserver(() => {
+        if (map.dataset.buildStage === 'done' && mode === 'waiting') startWhenDrawn();
+      }).observe(map, { attributes: true, attributeFilter: ['data-build-stage'] });
+      document.addEventListener('assemblyfallback', startWhenDrawn);
     } else if (mode === 'waiting') {
       start();
     }

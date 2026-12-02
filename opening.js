@@ -17,6 +17,8 @@
   const dialog = document.querySelector('.capture-dialog');
   const player = document.querySelector('#film-player');
   const filmFigure = player?.closest('.film-player');
+  const marquee = document.querySelector('.capability-rail');
+  const researchStage = document.querySelector('.research-diagram-stage');
   const jobs = [...document.querySelectorAll('[data-build]')].map(element => ({ element, kind: element.dataset.build }));
   const byElement = new Map(jobs.map(job => [job.element, job]));
   const firstFilm = document.querySelector('.film-options > .film-option');
@@ -55,24 +57,28 @@
   let viewportHeight = innerHeight;
 
   const launchDelays = new Map([
-    ['.brand-home-icon, .brand-name', 0], ['.hero-name', 55], ['.hero-role-name', 640], ['.hero-role-english', 940],
+    ['.brand-name', 0], ['.brand-english', 280], ['.site-sound', 180],
+    ['.hero-name', 55], ['.hero-role-name', 640], ['.hero-role-english', 940],
     ['.portrait-proof', 1080], ['.professor-role .role-label', 1660], ['.coder-role .role-label', 1870],
     ['.professor-role .role-subtitle', 2050], ['.coder-role .role-subtitle', 2190],
     ['.professor-role .role-title', 2500], ['.coder-role .role-title', 2730],
     ['#professor-evidence', 2880], ['#coder-evidence', 3090],
-    ['#capabilities-title', 4450]
+    ['.marginalia', 880], ['#capabilities-title', 1160], ['#capabilities .spectrum-rule', 1280],
+    ['.capability-overview-title', 1200], ['.capability-rail', 1420]
   ]);
   for (const [selector, delay] of launchDelays) {
     for (const element of document.querySelectorAll(selector)) byElement.get(element).delay = delay;
   }
   nav.forEach((link, index) => {
     [...link.querySelectorAll('[data-build]')].forEach((element, part) => {
-      byElement.get(element).delay = [0, 70, 240, 415][index] + [0, 25, 85][part];
+      byElement.get(element).delay = [0, 70, 170, 270, 375][index] + [0, 25, 85][part];
     });
   });
   for (const job of jobs) {
     job.header = header.contains(job.element);
     job.node = job.element.closest('.process-node');
+    job.onRail = job.element !== marquee && marquee?.contains(job.element);
+    job.sheetLabel = job.element.matches('.research-sheet-label');
     job.typewriter = job.element.hasAttribute('data-signature-typewriter');
     job.parent = byElement.get(job.element.parentElement?.closest('[data-build="panel"], [data-build="copy"]'));
   }
@@ -151,8 +157,10 @@
     const glyph = text.glyphs[count - 1];
     if (count === job.count || !glyph) return;
     const line = text.rows[glyph.row];
-    const masks = text.rows.slice(0, glyph.row).map(row => rectMask(0, row.from, rect.width, row.to - row.from));
-    masks.push(rectMask(0, line.from, glyph.x, line.to - line.from));
+    const { maskScaleX = 1, maskScaleY = 1 } = text;
+    const masks = text.rows.slice(0, glyph.row).map(row =>
+      rectMask(0, row.from * maskScaleY, rect.width * maskScaleX, (row.to - row.from) * maskScaleY));
+    masks.push(rectMask(0, line.from * maskScaleY, glyph.x * maskScaleX, (line.to - line.from) * maskScaleY));
     element.style.setProperty('--build-mask', masks.join(', '));
     element.dataset.buildChars = String(count);
     job.count = count;
@@ -163,17 +171,21 @@
     const rows = text?.rows;
     const left = rows?.length ? rect.left + Math.min(...rows.map(row => row.left)) : rect.left;
     const right = rows?.length ? rect.left + Math.max(...rows.map(row => row.right)) : rect.right;
+    const minX = Math.max(2, job.onRail ? view.rail.left : 2);
+    const maxX = Math.min(view.width - 2, job.onRail ? view.rail.right : view.width - 2);
+    const minY = job.header ? 1 : view.top;
     return {
-      left: clamp(left - 3, 2, view.width - 7), right: clamp(right + 3, 7, view.width - 2),
-      top: clamp(rect.top - 3, job.header ? 1 : view.top, view.height - 7),
-      bottom: clamp(rect.bottom + 3, (job.header ? 1 : view.top) + 4, view.height - 2)
+      left: clamp(left - 3, minX, maxX - 5), right: clamp(right + 3, minX + 5, maxX),
+      top: clamp(rect.top - 3, minY, view.height - 7),
+      bottom: clamp(rect.bottom + 3, minY + 4, view.height - 2)
     };
   }
 
   function discover() {
     view = {
       width: root.clientWidth, height: innerHeight,
-      top: header.getBoundingClientRect().bottom + 3, ratio: Math.min(devicePixelRatio || 1, 1.5)
+      top: header.getBoundingClientRect().bottom + 3, ratio: Math.min(devicePixelRatio || 1, 1.5),
+      rail: marquee?.getBoundingClientRect()
     };
     candidates = [];
     for (const job of jobs) {
@@ -182,11 +194,15 @@
       const { width, height, top, bottom, left, right } = job.rect;
       const floor = job.header ? 0 : view.top;
       const overlap = Math.min(bottom, view.height) - Math.max(top, floor);
-      job.visible = right > 0 && left < view.width && width > 2 && height > 1 && overlap >= Math.min(19, height * .55);
-      if (!job.visible || job.node?.disabled || getComputedStyle(job.element).visibility !== 'visible') {
-        if (job.assigned) complete(job);
-        continue;
-      }
+      const insetLeft = job.onRail ? Math.max(0, view.rail.left) : 0;
+      const insetRight = job.onRail ? Math.min(view.width, view.rail.right) : view.width;
+      const seenWidth = Math.min(right, insetRight) - Math.max(left, insetLeft);
+      job.visible = width > 2 && height > 1 && seenWidth >= Math.min(30, width * .42) &&
+        overlap >= Math.min(job.assigned ? 10 : 36, height * .55) && !job.node?.disabled;
+      if (!job.visible) continue;
+      const style = getComputedStyle(job.element);
+      job.visible = style.visibility === 'visible' && (!job.sheetLabel || Number(style.opacity) > .16);
+      if (!job.visible) continue;
       if (job.kind === 'image' && !job.element.naturalWidth) {
         if (job.element.complete) complete(job);
         continue;
@@ -208,10 +224,9 @@
     const height = Math.max(1, bottom - top);
     const run = 2 * (width + height) * unit(progress);
     const points = [[left, top], [right, top], [right, bottom], [left, bottom], [left, top]];
-    if (progress < 1) ink.setLineDash([4, 3]);
     ink.strokeStyle = color;
     ink.globalAlpha = alpha;
-    ink.lineWidth = 1.15;
+    ink.lineWidth = progress < 1 ? 1.65 : 1.15;
     ink.beginPath();
     ink.moveTo(left, top);
     let rest = run;
@@ -224,8 +239,10 @@
       rest -= length;
       if (rest <= 0) break;
     }
+    ink.shadowColor = color;
+    ink.shadowBlur = progress < 1 ? 7 : 0;
     ink.stroke();
-    ink.setLineDash([]);
+    ink.shadowBlur = 0;
     return point;
   }
 
@@ -233,6 +250,20 @@
     ink.globalAlpha = .8;
     ink.strokeStyle = color;
     ink.strokeRect(x - 2.5, y - 2.5, 5, 5);
+  }
+
+  function placementEdge(box, point, color, progress) {
+    ink.strokeStyle = color;
+    ink.shadowColor = color;
+    ink.shadowBlur = 9;
+    ink.lineWidth = 1.6;
+    ink.globalAlpha = .92 * (1 - unit((progress - .78) / .22));
+    ink.beginPath();
+    ink.moveTo(point.x, box.top);
+    ink.lineTo(point.x, point.y);
+    ink.lineTo(box.left, point.y);
+    ink.stroke();
+    ink.shadowBlur = 0;
   }
 
   function align(actor, now) {
@@ -323,7 +354,8 @@
       if (canCopy && !firstParts.every(part => part.done)) continue;
       const point = { x: job.rect.left, y: job.rect.top };
       const distance = actor.point ? near(actor.point, point) : 0;
-      const score = index * 5 + distance * .14 - (job.node ? 45 : 0) - (canCopy ? 65 : 0);
+      const launchPriority = initial && job.delay !== undefined ? 48 : 0;
+      const score = index * 5 + distance * .14 - launchPriority - (job.node ? 45 : 0) - (canCopy ? 65 : 0);
       if (score < best) {
         best = score;
         selected = job;
@@ -341,7 +373,12 @@
         complete(job);
         return;
       }
+      if (job.onRail) {
+        job.text.maskScaleX = element.offsetWidth / rect.width;
+        job.text.maskScaleY = element.offsetHeight / rect.height;
+      }
       element.dataset.buildChars = '0';
+      job.count = undefined;
     }
     actor.job = job;
     actor.guide = null;
@@ -350,10 +387,10 @@
     const start = job.copy ? { x: firstCard.element.getBoundingClientRect().left, y: firstCard.element.getBoundingClientRect().top } : { x: box.left, y: box.top };
     actor.origin = actor.point ?? { x: clamp(start.x + 45, 5, view.width - 24), y: clamp(start.y + 47, 4, view.height - 24) };
     actor.travel = clamp(100 + near(actor.origin, start) * .095, 104, 242);
-    actor.outline = node ? 95 : job.copy ? 95 : job.kind === 'text' ? 182 : 230;
+    actor.outline = job.copy ? 110 : job.kind === 'text' ? (node ? 100 : 178) : (node ? 240 : 355);
     actor.work = job.kind === 'text'
-      ? clamp(job.text.glyphs.length * (node ? 9 : 14), node ? 145 : 206, node ? 540 : 1240)
-      : ['image', 'poster'].includes(job.kind) ? 500 : 343;
+      ? clamp(job.text.glyphs.length * (node ? 7 : 11), node ? 122 : 190, node ? 370 : 940)
+      : ['image', 'poster'].includes(job.kind) ? 495 : (node ? 250 : 405);
     if (job.typewriter) actor.work = clamp(job.text.glyphs.length * 55, 1200, 2700);
     actor.time = 0;
     tool(actor, 'approach');
@@ -406,11 +443,16 @@
       return { x: x + 1, y: y + height / 2 };
     }
     tool(actor, 'placing');
-    const width = job.rect.width * ease(unit(progress * 1.45));
-    const height = job.rect.height * ease(progress);
-    job.element.style.setProperty('--build-mask', rectMask(0, 0, width, height));
+    const along = ease(unit(progress * 1.2));
+    const down = ease(progress);
+    const width = job.rect.width * along;
+    const height = job.rect.height * down;
+    const localWidth = job.element.offsetWidth || job.rect.width;
+    const localHeight = job.element.offsetHeight || job.rect.height;
+    job.element.style.setProperty('--build-mask', rectMask(0, 0, localWidth * along, localHeight * down));
     job.element.dataset.buildProgress = progress.toFixed(2);
     const point = { x: clamp(job.rect.left + width, box.left, box.right), y: clamp(job.rect.top + height, box.top, box.bottom) };
+    placementEdge(box, point, color, progress);
     handle(point.x, point.y, color);
     if (progress >= 1) complete(job, true);
     return point;
@@ -465,6 +507,11 @@
       const placed = [];
       for (const actor of crew) {
         if (actor.job?.done) release(actor);
+        if (actor.job && !actor.job.visible) {
+          actor.job.element.style.removeProperty('--build-mask');
+          delete actor.job.element.dataset.buildStage;
+          release(actor);
+        }
         if (!actor.job) {
           const job = choose(actor, available, now);
           if (job) take(actor, job);
@@ -544,6 +591,9 @@
       if (initial && scroll > innerHeight * .24) finishIntro();
       wake();
     }, { passive: true });
+    marquee?.addEventListener('scroll', () => {
+      if (jobs.some(job => job.onRail && !job.done)) wake();
+    }, { passive: true });
     window.addEventListener('resize', () => {
       if (viewportWidth === root.clientWidth && viewportHeight === innerHeight) return;
       viewportWidth = root.clientWidth;
@@ -587,6 +637,7 @@
     new ResizeObserver(() => wake()).observe(chapters);
     const changes = new MutationObserver(() => wake());
     for (const graph of chapters.querySelectorAll('.process-map')) changes.observe(graph, { subtree: true, attributeFilter: ['data-reached'] });
+    if (researchStage) changes.observe(researchStage, { attributeFilter: ['style'] });
     for (const detail of chapters.querySelectorAll('details')) changes.observe(detail, { attributeFilter: ['open'] });
     if (dialog) new MutationObserver(() => { if (dialog.open) settleInFlight(); else wake(); }).observe(dialog, { attributeFilter: ['open'] });
     wake();
