@@ -373,16 +373,7 @@
     const tile = document.createElement('canvas');
     tile.width = crop.width;
     tile.height = crop.height;
-    const mask = tile.getContext('2d', { willReadFrequently: true });
-    mask.drawImage(source, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
-    const image = mask.getImageData(0, 0, crop.width, crop.height);
-    const pixels = image.data;
-    // Use the ink silhouette from the original mark, as its outro renderer does.
-    for (let i = 0; i < pixels.length; i += 4) {
-      const shade = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
-      pixels[i + 3] *= clamp((248 - shade) / 242);
-    }
-    mask.putImageData(image, 0, 0);
+    tile.getContext('2d').drawImage(source, 0, 0, crop.width, crop.height);
     const lettering = tile.cloneNode();
     const sides = lettering.getContext('2d');
     for (let offset = 6; offset >= 1; offset--) sides.drawImage(tile, offset * .45, offset);
