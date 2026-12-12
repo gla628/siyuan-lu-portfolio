@@ -582,6 +582,8 @@
       for (const job of jobs) if (job.header || job.element.closest('.hero-identity')) complete(job);
     }
     root.dataset.assembly = 'live';
+    const revealWorkflow = () => readBranch(document.getElementById('skill-work'));
+    if (anchor && anchor.closest('#skill-work')) revealWorkflow();
     started = performance.now();
     window.addEventListener('scroll', () => {
       const now = performance.now();
@@ -590,9 +592,6 @@
       scroll = window.scrollY;
       if (initial && scroll > innerHeight * .24) finishIntro();
       wake();
-    }, { passive: true });
-    marquee?.addEventListener('scroll', () => {
-      if (jobs.some(job => job.onRail && !job.done)) wake();
     }, { passive: true });
     window.addEventListener('resize', () => {
       if (viewportWidth === root.clientWidth && viewportHeight === innerHeight) return;
@@ -603,7 +602,9 @@
     }, { passive: true });
     window.visualViewport?.addEventListener('resize', () => wake(), { passive: true });
     window.addEventListener('hashchange', () => {
-      if (document.getElementById(location.hash.slice(1))?.matches('.film-option')) readBranch(filmFigure);
+      const destination = document.getElementById(location.hash.slice(1));
+      if (destination?.matches('.film-option')) readBranch(filmFigure);
+      if (destination?.closest('#skill-work')) revealWorkflow();
       wake();
     });
     document.addEventListener('visibilitychange', () => {

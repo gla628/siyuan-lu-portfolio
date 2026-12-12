@@ -1,0 +1,104 @@
+/* A still from each film carries its own title. Load the movie on play only. */
+.screening{
+  --poster-ink:#f6f8ff;--subtle:#aab6d5;--selected:#b6c8ff;--rule:#b4c5ed42;position:relative;isolation:isolate;container-type:inline-size;line-height:1.4
+}
+.edition .screening{--poster-ink:var(--ink);--subtle:#555960;--rule:#1a213741;--selected:var(--blue);margin-top:clamp(34px,3.7vw,60px)}
+.screening button{margin:0;padding:0;cursor:pointer;text-align:left;font-family:inherit;box-sizing:border-box;border:0;border-radius:0}
+.screening button:focus-visible{outline:2px solid var(--selected);outline-offset:3px}
+.film-billboard{width:100%;position:relative;display:block;overflow:hidden;aspect-ratio:2.82;isolation:isolate;background:transparent;color:white}
+.billboard-back,.billboard-still,.film-billboard:after,.film-billboard:before{position:absolute;display:block;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:-1;pointer-events:none}
+.billboard-still{object-position:50% 49%;transition:scale 1.6s cubic-bezier(.25,.47,.14,1)}
+.billboard-back{background-position:50% 50%;background-size:cover;filter:blur(60px) saturate(1.16);opacity:.5}
+.film-billboard:after{content:"";background:linear-gradient(90deg,transparent 23%,#050b1f05 35%,#02092459 57%,#060b1ee6 89%,#060b1ef5),linear-gradient(0deg,#02071b66,transparent 31%);box-shadow:inset 0 0 0 1px #dcdeff26}
+.cinema-stage:has(.film-billboard:hover) .billboard-still{scale:1.018}
+.film-billboard .billboard-info{position:absolute;top:0;bottom:0;left:63%;width:36%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#f8f9ff}
+.film-category{font:520 clamp(13px,1.18cqw,18px)/1.4 "PingFang SC",sans-serif;letter-spacing:.16em;color:#d5e1ff;display:inline-flex;gap:.88em;align-items:center}
+.film-category::before{content:"";height:.9em;aspect-ratio:1;background:#ffdf94;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.film-headline{font:700 5.12cqw/1.22 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.025em;text-shadow:0 .06em .24em #071b4d6b;margin:.3em 0 .56em}
+.film-watch{display:flex;align-items:center;gap:.84em;font-size:clamp(14px,1.34cqw,21px);line-height:1.24}
+.film-watch b{font-weight:520}
+.film-watch time{font-size:.87em;letter-spacing:.04em;opacity:.72;font-variant-numeric:tabular-nums}
+.play-ring{height:3em;width:3em;display:grid;place-items:center;border-radius:50%;border:1px solid #e5efffbb;transition:background .24s,color .24s,transform .25s}
+.play-ring:before{content:'';width:0;height:0;border-left:.75em solid;border-block:.51em solid transparent;margin-left:.19em}
+.film-billboard:hover .play-ring{background:white;color:#13295f;transform:scale(1.08)}
+.screen-art:not([data-kind=star]) .billboard-still{left:4%;top:0;width:48%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 28px #0307225e)}
+.screening:not([data-film-key=star]) .billboard-info{left:59%;width:40%}
+.screening:not([data-film-key=star]) .film-headline{font-size:4.24cqw}
+.screening:not([data-film-key=star]) .film-billboard:after{background:linear-gradient(90deg,transparent 50%,#050d27b8)}
+.film-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw}
+.film-shelf .shelf-tile{display:flex;gap:1.18cqw;align-items:center;background:transparent;min-width:0;position:relative;border-bottom:1px solid var(--rule);color:var(--poster-ink);padding:2.02cqw .04cqw}
+.shelf-tile:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--selected);transform-origin:left;transform:scaleX(0);transition:transform .28s}
+.shelf-tile[aria-pressed=true]:after{transform:scaleX(1)}
+.shelf-art{width:28%;aspect-ratio:1.45;overflow:hidden;display:block;flex-shrink:0}
+.shelf-art img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.shelf-tile:hover img{transform:scale(1.11)}
+.shelf-text{display:grid;gap:.45em;min-width:0;color:var(--poster-ink);font-size:clamp(12px,1.27cqw,19px)}
+.shelf-text strong{font-size:inherit;font-weight:580;letter-spacing:-.018em;line-height:1.4}
+.shelf-text small{font-size:clamp(11px,1.02cqw,15px);font-variant-numeric:tabular-nums;color:var(--subtle)}
+.shelf-text small span{margin:0 .23em}
+.shelf-tile[aria-pressed=true] .shelf-text strong,.shelf-tile:hover strong{color:var(--selected)}
+html:has(.watch-room[open]){overflow:hidden}
+dialog.watch-room{padding:0;margin:auto;background:none;color:white;width:min(88vw,130vh,1480px);border:none;max-width:96vw;max-height:100svh;overflow-y:auto;overscroll-behavior:contain}
+.watch-room::backdrop{background:rgb(2 5 14/.95);backdrop-filter:blur(9px)}
+.watch-frame header,.watch-caption{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:1.1em 0}
+.watch-frame header h3{font:580 clamp(18px,1.62vw,29px)/1.35 "PingFang SC",sans-serif;letter-spacing:-.022em;margin:0;color:#fbfbff}
+.watch-frame header [data-close-room]{font:300 30px/1 Arial;background:transparent;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff6e;color:white;text-align:center;flex-shrink:0}
+.watch-frame [data-close-room]:hover{color:#08132c;background:#fff}
+.watch-frame video{display:block;margin:auto;width:100%;max-width:100%;height:auto;max-height:calc(100svh - 170px);object-fit:contain;background:#000;aspect-ratio:16/9}
+.watch-room[data-playing=jimo] video{aspect-ratio:16/23;width:min(100%,calc((100svh - 175px) * 16 / 23));height:auto}
+.watch-room:is([data-playing=team],[data-playing=expert]) video{aspect-ratio:4/3;width:min(100%,98vh)}
+.watch-caption{font-size:clamp(13px,1vw,17px);line-height:1.5}
+.watch-caption p{margin:0;color:#c7cee3}
+.watch-caption a{color:white;text-decoration:none;white-space:nowrap;word-break:keep-all}
+@media(max-width:980px){
+  .film-shelf .shelf-tile{flex-direction:column;align-items:flex-start}
+  .shelf-art{width:100%;aspect-ratio:2}
+  .shelf-text{font-size:1.74cqw}
+  .shelf-text small{font-size:max(1.35cqw,11px)}
+}
+@media(max-width:700px){
+  .film-billboard{aspect-ratio:1.12}
+  .screen-art[data-kind=star] .billboard-still{height:74%;top:-7.5%;object-position:13% 50%}
+  .screening[data-film-key=star] .film-billboard:after{background:linear-gradient(0deg,#050f29 45.5%,transparent 52%)}
+  .screening[data-film-key=star] .billboard-info{left:7%;width:86%;inset-block:auto 8%;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .screening[data-film-key=star] .film-category{grid-column:1/-1;font-size:11px;margin-bottom:.88em}
+  .screening[data-film-key=star] .film-headline{font-size:6.82cqw;line-height:1.2;letter-spacing:-.05em;margin:0}
+  .screening[data-film-key=star] .film-headline br{display:none}
+  .film-watch{font-size:12px;gap:.35em}
+  .film-watch b{display:none}
+  .play-ring{width:3.32em;height:3.32em}
+  .screening[data-film-key=star] .film-watch time{display:none}
+  .screen-art:not([data-kind=star]) .billboard-still{width:60%;left:0;top:0;height:100%;object-fit:contain}
+  .screening:not([data-film-key=star]) .billboard-info{left:64%;width:36%;gap:2.4cqw}
+  .screening:not([data-film-key=star]) .film-headline{font-size:4.75cqw}
+  .screening:not([data-film-key=star]) .film-category{font-size:2.95cqw;letter-spacing:0;gap:.42em}
+  .film-shelf{grid-template-columns:1fr 1fr;gap:0 4cqw}
+  .film-shelf .shelf-tile{padding:4.6cqw 0;gap:2.58cqw}
+  .shelf-art{aspect-ratio:2.52}
+  .shelf-text{font-size:min(3.83cqw,17px);gap:1.06cqw}
+  .shelf-text small{font-size:min(3.2cqw,14px)}
+  dialog.watch-room{width:94vw}
+  .watch-frame header,.watch-caption{padding:.7em 0}
+  .watch-caption{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.screening *{transition:none!important}}
+#film-jimo .shelf-art img{object-position:50% 18%}
+#film-star .shelf-art img{transform:scale(1.15)}
+
+/* The film negative and its title share one fixed frame. */
+.cinema-stage{position:relative;isolation:isolate;background:#060e24}
+.screen-surfaces,.screen-art{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none}
+.screen-art{background:#081329}
+.screen-art[hidden]{display:none}
+.screen-art video.billboard-still{opacity:0;transition:opacity .35s}
+.screen-art video.has-frames{opacity:1}
+.film-light{position:absolute;inset:-9% 0 -10%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .85s ease;background:radial-gradient(ellipse 54% 50% at 75% 46%,var(--light),transparent 95%)}
+.film-light.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .watch-room[open]::backdrop{animation:dim-house .38s both}
+ .watch-room[open].leaving::backdrop{animation:relight-house .31s both}
+}
+@keyframes dim-house{from{opacity:0}to{opacity:1}}
+@keyframes relight-house{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.film-light{transition:none}}
+

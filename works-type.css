@@ -1,0 +1,35 @@
+/* V1 · 影片标题与页面标题共用字族，时间采用导航和项目编号的等宽字。 */
+#films .film-headline {
+  font-family:var(--title-font);
+  font-weight:730;
+  line-height:1.23;
+  letter-spacing:-.034em;
+}
+#films .film-category {
+  font-family:var(--data-font);
+  font-weight:540;
+  letter-spacing:.046em;
+}
+#films .film-watch, #films .shelf-text, #films .watch-caption {
+  font-family:var(--body-font);
+}
+#films .film-watch time, #films .shelf-text small {
+  font-family:var(--data-font);
+  letter-spacing:0;
+}
+#films .shelf-text strong, #films .watch-frame header h3 {
+  font-family:var(--title-font);
+  font-weight:670;
+  letter-spacing:-.02em;
+}
+@media(min-width:701px){
+  #films .screening[data-film-key="star"] .film-headline { font-size:4.79cqw }
+}
+@media(max-width:700px){
+  #films .screening[data-film-key="star"] .film-headline {
+    font-size:6.77cqw;
+    letter-spacing:-.036em;
+    white-space:nowrap;
+  }
+  #films .shelf-text small { font-size:min(3.12cqw,14px) }
+}

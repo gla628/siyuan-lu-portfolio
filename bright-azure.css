@@ -251,7 +251,7 @@
     linear-gradient(90deg, rgb(177 199 231 / 30%) 1px, transparent 1px),
     linear-gradient(rgb(177 199 231 / 26%) 1px, transparent 1px);
   background-size: var(--cell) var(--cell);
-  background-position: var(--page-edge) 0;
+  background-position: var(--page-edge) var(--grid-shift, 0);
   transform: perspective(1120px) rotateX(57deg);
   transform-origin: 58% 35%;
   mask-image:

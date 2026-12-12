@@ -68,20 +68,24 @@
         return () => claim();
       })();
     </script>
-    <script src="capabilities.js?v=17" defer></script>
-    <script src="motion.js?v=a183bd1dd0" defer></script>
+    <script src="capabilities.js?v=ca995328dd" defer></script>
+    <script src="motion.js?v=e1d242b1d6" defer></script>
     <script src="sound-waveform.js?v=1" defer></script>
     <script src="sound.js?v=8" defer></script>
-    <script src="workflow.js?v=23" defer></script>
+    <script src="workflow.js?v=230caca645" defer></script>
     <script src="research-layers.js?v=25" defer></script>
     <script src="demo.js?v=5" defer></script>
     <script src="samples.js?v=e4780faf9d" defer></script>
     <script src="contact.js?v=1" defer></script>
     <link rel="stylesheet" href="films.css?v=6">
-    <script src="films.js?v=10" defer></script>
-    <script src="opening.js?v=29" defer></script>
+    <link rel="stylesheet" href="screening.css?v=5b4798b092">
+    <link rel="stylesheet" href="works-type.css?v=ba70f8d969">
+    <script src="screening.js?v=5f8a4f20c7" defer></script>
+    <script src="opening.js?v=d302b94150" defer></script>
     <script src="portrait.js?v=4" defer></script>
-    <link rel="stylesheet" href="bright-azure.css?v=928827733e">
+    <link rel="stylesheet" href="bright-azure.css?v=42e99dc750">
+    <link rel="stylesheet" href="v2.css?v=3912710489">
+    <script src="v2.js?v=d8b73971bb" defer></script>
   </head>
   <body id="top">
     <audio id="site-bgm" src="assets/audio/portfolio-bgm.m4a?v=2" preload="none" loop hidden></audio>
@@ -260,52 +264,51 @@
 
               <section class="capability-section capability-overview" data-capability-marquee aria-labelledby="capability-overview-title">
                 <h3 class="capability-overview-title" data-build="text" id="capability-overview-title">能力概览</h3>
-                <div class="capability-rail" data-build="panel" id="capability-rail" role="region" tabindex="0" aria-label="能力卡片" aria-describedby="capability-navigation">
+                <div class="capability-rail" data-build="panel" id="capability-rail" role="region" aria-label="能力卡片">
                   <div class="capability-track">
                     <ul class="capability-cards" role="list">
-                      <li class="capability-card" id="capability-deployment" data-tone="blue">
-                        <h4>AI 应用实施与交付</h4>
-                        <p>把业务流程拆成可运行、可验收的 AI 工作流，完成方案设计、搭建和联调。知识增强内容工作台的图文模块已完成 Mac 桌面交付。</p>
+                      <li class="capability-card" id="capability-deployment" style="--rgb:94,176,255;--lite:193,234,255">
+                        <div class="blueprint"><canvas data-motion="0" aria-hidden="true"></canvas></div>
+                        <h4>AI 应用实施与交付</h4><p>把检索、引文校验和送审接进工作台，完成图文模块的 Mac 桌面交付。</p>
                       </li>
-                      <li class="capability-card" id="capability-film" data-tone="pink">
-                        <h4>多模态 AI 影像制作</h4>
-                        <p>通过流程设计、skill治理，统筹脚本、旁白、字幕、动效和美术风格，并沉淀多类型视频制作Agent。压缩单条视频制作成本至<strong class="data-value">20min</strong>。</p>
+                      <li class="capability-card" id="capability-film" style="--rgb:193,140,255;--lite:255,189,218">
+                        <div class="blueprint"><canvas data-motion="1" aria-hidden="true"></canvas></div>
+                        <h4>多模态 AI 影像制作</h4><p>编排脚本、配音、字幕与画面，单条讲解片制作耗时约 20 分钟。</p>
                       </li>
-                      <li class="capability-card" id="capability-agents" data-tone="mint">
-                        <h4>智能体设计与搭建</h4>
-                        <p>设计多智能体分工、工作流、Skill 和失败恢复规则，用提示词对照评估、版本发布与回退管理迭代。</p>
+                      <li class="capability-card" id="capability-agents" style="--rgb:99,202,245;--lite:155,179,255">
+                        <div class="blueprint"><canvas data-motion="2" aria-hidden="true"></canvas></div>
+                        <h4>智能体设计与搭建</h4><p>由一个总控调度三间学科教室，让上节课的进度接上下一次排课。</p>
                       </li>
-                      <li class="capability-card" id="capability-process" data-tone="blue">
-                        <h4>流程设计</h4>
-                        <p>具备结果倒退、瓶颈识别及改动推演的系统思维，从目标与边界设计流程。</p>
+                      <li class="capability-card" id="capability-process" style="--rgb:255,175,111;--lite:255,222,155">
+                        <div class="blueprint"><canvas data-motion="3" aria-hidden="true"></canvas></div>
+                        <h4>流程设计</h4><p>从盘前要回答的问题倒推，串起事件筛选、个股映射与跟踪等 13 个环节。</p>
                       </li>
-                      <li class="capability-card" id="capability-team" data-tone="warm">
-                        <h4>团队管理</h4>
-                        <p>最多同时覆盖140+人团队管理；过往常驻HC在30左右。擅长通过SW-matrix矩阵、GRPI团队效能诊断模型进行团队管理</p>
+                      <li class="capability-card" id="capability-team" style="--rgb:143,162,255;--lite:210,175,255">
+                        <div class="blueprint"><canvas data-motion="4" aria-hidden="true"></canvas></div>
+                        <h4>团队管理</h4><p>按能力分配带教任务，协调内训师与组长。常驻团队约 30 人，管理范围最多覆盖 140 多人。</p>
                       </li>
-                      <li class="capability-card" id="capability-skill">
-                        <h4>Skill分层治理</h4>
-                        <p>通过给不同的Skill设计不同曾经，用Skill管理流程及子Skill，分层协作；确保各个Skill权责界限清晰，结果可追溯。</p>
+                      <li class="capability-card" id="capability-skill" style="--rgb:122,166,255;--lite:163,225,255">
+                        <div class="blueprint"><canvas data-motion="5" aria-hidden="true"></canvas></div>
+                        <h4>Skill 分层治理</h4><p>按职责与调用关系组织 100 多个 Skill。选结构和写稿共用一套审稿规则。</p>
                       </li>
-                      <li class="capability-card" id="capability-training" data-tone="pink">
-                        <h4>培训闭环与交付</h4>
-                        <p>作为培训流程、内容设计者、结果交付者，统筹培训资源，带领内训师、协调组长等其他参与角色，完成培训从目标到设计、交付、结果验收与流程反馈。</p>
+                      <li class="capability-card" id="capability-training" style="--rgb:190,158,255;--lite:255,190,224">
+                        <div class="blueprint"><canvas data-motion="6" aria-hidden="true"></canvas></div>
+                        <h4>培训闭环与交付</h4><p>按风险重排 260 多条审核规则，把单期新训从 60 天缩短到 39 天。</p>
                       </li>
-                      <li class="capability-card" id="capability-safety" data-tone="mint">
-                        <h4>内容安全与风险治理</h4>
-                        <p>作为前抖音审核标准制定、管理者，能从监管部门、内容生态、舆情风控多个角度定位内容安全相关问题</p>
+                      <li class="capability-card" id="capability-safety" style="--rgb:94,190,252;--lite:189,220,255">
+                        <div class="blueprint"><canvas data-motion="7" aria-hidden="true"></canvas></div>
+                        <h4>内容安全与风险治理</h4><p>把热点事件转化为可执行的审核标准，覆盖约 5,000 名一线审核人员。</p>
                       </li>
                     </ul>
                   </div>
                 </div>
-                <span class="visually-hidden" id="capability-navigation">使用左右方向键浏览能力卡片。自动滚动时，点按卡片可暂停，再点一次继续。</span>
               </section>
 
               <section class="capability-section" id="skill-work" aria-labelledby="skill-title">
-                <h3 class="capability-title" id="skill-title" data-build="text">流程治理 &amp; Skill分层方法论</h3>
-                <p class="capability-description" data-build="text">我按业务职责与调用关系分层治理后台 <strong class="data-value">100+</strong> Skill，明确每项 Skill 的职责与归属，使技能库在规模扩大时仍便于查找和维护。基于这套结构，我构建了多套 AI 工作流，由主 Skill 编排、子 Skill 按需组合复用，支撑视频生产与课程教学等复杂业务。</p>
+                <h3 class="capability-title" id="skill-title" data-build="text">流程治理与 Skill 分层</h3>
+                <p class="capability-description" data-build="text">我把 <strong class="data-value">100+</strong> 个 Skill 按职责和调用关系分层。制作讲解片时，主 Skill 负责安排顺序，选结构和写稿都调用同一个审稿 Skill，分别检查内容逻辑和事实依据。</p>
                 <figure class="skill-workflow" aria-labelledby="video-workflow-title">
-                  <figcaption><h4 id="video-workflow-title" data-build="text">视频制作中的 Skill 编排实践</h4></figcaption>
+                  <figcaption><h4 id="video-workflow-title" data-build="text">一条讲解片的 8 个制作步骤</h4></figcaption>
                   <div class="process-map skill-map" data-build="panel" id="skill-workflow" data-skill-map data-skill-mode="ready">
                     <canvas class="process-lines skill-lines" aria-hidden="true"></canvas>
                     <div class="skill-workflow-grid">
@@ -381,7 +384,7 @@
                     <img class="career-watermark-outline" src="assets/bytedance-watermark-outline.svg" alt="" decoding="async" loading="lazy">
                   </div>
                 </div>
-                <article class="career-entry training-entry" data-build="panel" data-reveal>
+                <article id="training-role" class="career-entry training-entry" data-build="panel" data-reveal>
                   <header class="career-role" data-build="panel">
                     <p class="role-employer" data-build="text">字节跳动</p>
                     <p class="role-period" data-build="text">2020-2023</p>
@@ -390,37 +393,51 @@
                       <li data-build="text"><span class="award-lettering">2023 年 CQC 团队月度个人特殊贡献奖</span></li>
                       <li data-build="text"><span class="award-lettering">2023 年度优秀教练奖</span></li>
                     </ul>
+                    <div class="reach-strip">
+                      <div>带教 <strong><span data-count-up>800</span>+</strong> 人
+                        <canvas data-metric="attendees" width="310" height="78" aria-hidden="true"></canvas>
+                      </div>
+                      <div>培训约 <strong><span data-count-up>50,000</span></strong> 人天
+                        <canvas data-metric="days" width="310" height="78" aria-hidden="true"></canvas>
+                      </div>
+                    </div>
                   </header>
                   <div class="career-work">
-                    <p data-build="text">作为教练中台负责人，我承接垂直业务线的培训与带教需求，制定分层培训与实测方案，协调质检、产品、行政等团队调配资源并组织实施。我跟踪培训过程与结果数据，管理交付质量，对培训成效负责。任内累计带教 <strong class="data-value"><span data-count-up>800</span>+</strong> 人，交付培训约 <strong class="data-value"><span data-count-up>50,000</span></strong> 人天。</p>
-                    <div class="career-note">
-                      <h5 data-build="text">抖音中视频跨团队专项</h5>
-                      <p data-build="text">按 CQC 项目规划，协同产品、策略、运营、标准、研发和审核团队制定并落地差异化治理流程。与策略和研发改进审核页面模板，推动解决 <strong class="data-value"><span data-count-up>20</span>+</strong> 个问题场景。协同抖音和西瓜视频标准团队对齐审核口径，优化 <strong class="data-value"><span data-count-up>30</span>+</strong> 条标准。</p>
-                    </div>
-                    <section class="career-note training-reform" aria-labelledby="training-reform-title">
-                      <h5 id="training-reform-title" data-build="text">CQC 新训体系改造</h5>
-                      <p data-build="text">2023 年，量化 <strong class="data-value"><span data-count-up>260</span>+</strong> 条审核规则的权重，按风险优先级重排课程，更新培训材料和案例题库。</p>
-                      <figure class="duration-chart" data-reveal data-build="panel">
-                        <figcaption><span data-build="text">单项新训交付周期</span><strong data-build="text">缩短 <span class="data-value"><span data-count-up>35</span>%</span></strong></figcaption>
-                        <div class="duration-row"><span data-build="text">改造前</span><div class="duration-track" data-build="panel" aria-hidden="true"><i></i></div><b data-build="text"><span class="data-value" data-count-up>60</span> 天</b></div>
-                        <div class="duration-row duration-after"><span data-build="text">改造后</span><div class="duration-track" data-build="panel" aria-hidden="true"><i></i></div><b data-build="text"><span class="data-value" data-count-up>39</span> 天</b></div>
-                        <p data-build="text">每期缩短 <strong class="data-value">21</strong> 天。本项目覆盖约 <strong class="data-value"><span data-count-up>400</span></strong> 人，交付达成率 <strong class="data-value"><span data-count-up>100</span>%</strong>。</p>
+                    <p>我负责垂直业务线的新训交付。根据学员基础设计分层课程和实测方案，协调内训师、组长与质检团队，跟踪培训和实测结果。</p>
+                    <section id="training-reform" class="career-note training-reform" aria-labelledby="training-reform-title">
+                      <h5 id="training-reform-title">CQC 新训体系改造</h5>
+                      <div class="rule-summary"><p>2023 年，我按风险给 <strong>260 多条</strong>审核规则排优先级，调整课程顺序，同步更新培训材料和案例题库。</p>
+                        <canvas data-metric="rules" width="260" height="64" aria-label="审核规则矩阵示意"></canvas>
+                      </div>
+                      <figure class="day-chart" aria-label="单期新训从 60 天缩短至 39 天，每期节省 21 天，降幅 35%">
+                        <figcaption><span>单期新训交付周期</span><b>缩短 35%</b></figcaption>
+                        <div class="day-results" aria-hidden="true"><span>60<span>天</span></span><i></i><span>39<span>天</span></span></div>
+                        <div class="calendar-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                       </figure>
+                      <p class="training-outcome">本项目覆盖约 <strong>400 人</strong>，交付达成率 <strong>100%</strong>。</p>
                     </section>
+                    <div class="career-note cross-team">
+                      <h5>抖音中视频跨团队专项</h5>
+                      <p>与策略和研发改进审核页面模板，解决 <strong>20 多个</strong>问题场景。协同抖音和西瓜视频团队统一口径，优化 <strong>30 多条</strong>审核标准。</p>
+                    </div>
                   </div>
                 </article>
 
-                <article class="career-entry quality-entry" data-build="panel" data-reveal>
+                <article id="quality-role" class="career-entry quality-entry" data-build="panel" data-reveal>
                   <header class="career-role" data-build="panel">
                     <p class="role-employer" data-build="text">字节跳动</p>
                     <p class="role-period" data-build="text">2023-2025</p>
                     <h3 data-build="text">标准管理与运营</h3>
+                    <div class="audience-stat">
+                      <div>覆盖约 <strong><span data-count-up>5,000</span></strong> <span>名一线审核员</span></div>
+                      <canvas data-metric="coverage" width="280" height="134" aria-hidden="true"></canvas>
+                    </div>
                   </header>
                   <div class="career-work">
-                    <p data-build="text">承担抖音中视频审核标准中台职能，对接PRBP、产品团队、运营团队、经营分析团队及一线审核团队，将各方需求与审核反馈转化为可执行的审核标准。标准覆盖约 <strong class="data-value"><span data-count-up>5,000</span></strong> 名一线审核人员。根据审核结果排查漏放（违规内容被放行）与误伤（合规内容被误判），推动修订标准并改进审核流程。</p>
+                    <p>我负责抖音中视频审核标准的管理与运营，把一线反馈和业务需求写成可执行的标准，再根据漏放与误伤案例修订规则、改进审核流程。</p>
                     <section class="career-note" aria-labelledby="hotspot-standard-title">
                       <h5 id="hotspot-standard-title" data-build="text">抖音中视频热点审核标准</h5>
-                      <p data-build="text">跟进突发事件和告警平台推送的信息，协调产品与安全部门负责人评估审核风险。针对不同场景制定专项审核标准，并跟踪规则的执行情况与审核结果。</p>
+                      <p>跟进突发事件，与产品和安全团队评估风险，制定专项标准并跟踪执行效果。</p>
                       <dl class="quality-metrics" data-build="panel">
                         <div><dt data-build="text">制定热点审核标准</dt><dd data-build="text"><span data-count-up>60</span><span>+</span><span class="metric-unit"> 条</span></dd></div>
                         <div><dt data-build="text">热点响应</dt><dd data-build="text">T+0</dd></div>
@@ -429,7 +446,7 @@
                     </section>
                     <section class="career-note" aria-labelledby="xianshiguang-standard-title">
                       <h5 id="xianshiguang-standard-title" data-build="text">鲜时光审核标准</h5>
-                      <p data-build="text">鲜时光是面向智能电视的视频应用，运营期间提供西瓜视频、抖音等内容。针对电视端已上线的功能，配合产品团队明确相应的审核要求，并参与自动审核（机审）优化。</p>
+                      <p>与产品团队明确电视端功能的审核要求，参与自动审核优化。</p>
                     </section>
                   </div>
                 </article>
@@ -638,50 +655,56 @@
               <header class="chapter-heading">
                 <div><h2 id="films-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">作品</span><span class="heading-english" lang="en">Works</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
-              <p class="capability-description" data-build="text">以分镜统筹角色表演、镜头调度与音画节奏，结合动画、动效、音效与转场，完成系列讲解视频和 <strong class="data-value">4K</strong> 像素风 MV。单片制作约 <strong class="data-value">20</strong> 分钟。双模型同题作品《寂寞烟火》在新账号发布后 <strong class="data-value">3</strong> 天累计获得 <strong class="data-value">200,000+</strong> 次播放。</p>
-              <div class="film-layout">
-                <div class="film-options" role="group" aria-label="选择影片">
-                  <button type="button" class="film-option" id="film-team" data-film="team" data-source="films/xiaoyi-ai-team.mp4" data-aspect="4 / 3" aria-controls="film-player" aria-pressed="true" data-build="panel">
-                    <template>小弈用一场改稿争执，讲清三个智能体怎样分工。</template>
-                    <img src="films/previews/xiaoyi-ai-team.jpg" width="768" height="576" loading="lazy" alt="" data-build="image">
-                    <span><span class="film-name" data-build="text">演示视频《AI员工在群里吵起来了》</span><time datetime="PT2M11S" data-build="text">2:11</time></span>
-                  </button>
-                  <button type="button" class="film-option" id="film-expert" data-film="expert" data-source="films/xiaoyi-ai-expert.mp4" data-aspect="4 / 3" aria-controls="film-player" aria-pressed="false" data-build="copy">
-                    <template>小弈用简报、数据复算和行程调整，演示怎样为 AI 定目标、查证据、换方法。</template>
-                    <img src="films/previews/xiaoyi-ai-expert.jpg" width="1440" height="1080" loading="lazy" alt="" data-build="image">
-                    <span><span class="film-name" data-build="text">演示视频《别只给AI专家头衔》</span><time datetime="PT4M" data-build="text">4:00</time></span>
-                  </button>
-                  <button type="button" class="film-option" id="film-jimo" data-film="jimo" data-source="films/jimo-yanhuo.mp4" data-aspect="16 / 23" aria-controls="film-player" aria-pressed="false" data-build="panel">
-                    <template>双模型同题、纯代码生成（无视频模型）的 MV，在新账号发布后 <strong class="data-value">3</strong> 天累计获得 <strong class="data-value">200,000+</strong> 次播放。</template>
-                    <img src="films/previews/jimo-yanhuo.jpg" width="446" height="640" loading="lazy" alt="" data-build="image">
-                    <span><span class="film-name" data-build="text">歌曲MV《寂寞烟火》</span><time datetime="PT24S" data-build="text">0:24</time></span>
-                  </button>
-                  <button type="button" class="film-option" id="film-star" data-film="star" data-source="films/star-bridge-4k.mp4" data-aspect="16 / 9" aria-controls="film-player" aria-pressed="false" data-build="panel">
-                    <template>通过流程设计&amp;分层Skill，调用Image-gen生图，制作像素风动画MV。</template>
-                    <img src="films/previews/star-bridge-4k.jpg" width="768" height="432" loading="lazy" alt="" data-build="image">
-                    <span><span class="film-name" data-build="text">歌曲MV《绝对拥有，相对自由》</span><time datetime="PT35S" data-build="text">0:35</time></span>
-                  </button>
-                </div>
-                <figure class="film-player">
-                  <video id="film-player" controls playsinline preload="none" src="films/xiaoyi-ai-team.mp4" poster="films/previews/xiaoyi-ai-team.jpg" aria-labelledby="current-film-title" data-build="poster">
-                    当前浏览器无法使用播放器，可通过下方链接打开原片。
-                  </video>
-                  <figcaption>
-                    <div><h3 id="current-film-title" aria-live="polite" data-build="text">演示视频《AI员工在群里吵起来了》</h3><p data-film-description data-build="text">小弈用一场改稿争执，讲清三个智能体怎样分工。</p></div>
-                    <a class="work-link" data-film-original href="films/xiaoyi-ai-team.mp4" data-build="text">打开原片</a>
-                  </figcaption>
-                </figure>
-              </div>
-            </div>
-          </section>
+              <div class="screening" data-reveal data-film-key="star">
+  <div class="cinema-stage">
+    <div class="screen-surfaces" aria-hidden="true">
+      <div class="screen-art" data-kind="star">
+        <span class="billboard-back" aria-hidden="true"></span>
+        <img class="billboard-still" src="films/previews/star-bridge-4k-frame.webp" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <button class="film-billboard" type="button" data-play-film data-mobile-film-play aria-label="播放《绝对拥有，相对自由》">
+      <span class="billboard-info">
+        <span class="film-category">4K 像素动画</span>
+        <span class="film-headline" aria-live="polite">绝对拥有，<br>相对自由</span>
+        <span class="film-watch"><span class="play-ring" aria-hidden="true"></span><b>播放短片</b><time>00:35</time></span>
+      </span>
+    </button>
+  </div>
+  <div class="film-shelf" role="group" aria-label="选择影片">
+    <button type="button" class="shelf-tile" aria-pressed="true" id="film-star">
+      <span class="shelf-art"><img src="films/previews/star-bridge-4k-frame.webp" alt="" loading="lazy" decoding="async"></span>
+      <span class="shelf-text"><strong>绝对拥有，相对自由</strong><small>4K 像素动画 <span>·</span> 00:35</small></span>
+    </button>
+    <button type="button" class="shelf-tile" aria-pressed="false" id="film-jimo">
+      <span class="shelf-art"><img src="films/previews/jimo-yanhuo.jpg" alt="" loading="lazy" decoding="async"></span>
+      <span class="shelf-text"><strong>寂寞烟火</strong><small>双模型同题 <span>·</span> 00:24</small></span>
+    </button>
+    <button type="button" class="shelf-tile" aria-pressed="false" id="film-team">
+      <span class="shelf-art"><img src="films/previews/xiaoyi-ai-team.jpg" alt="" loading="lazy" decoding="async"></span>
+      <span class="shelf-text"><strong>AI 员工在群里吵起来了</strong><small>AI 工作流 <span>·</span> 02:11</small></span>
+    </button>
+    <button type="button" class="shelf-tile" aria-pressed="false" id="film-expert">
+      <span class="shelf-art"><img src="films/previews/xiaoyi-ai-expert.jpg" alt="" loading="lazy" decoding="async"></span>
+      <span class="shelf-text"><strong>别只给 AI 专家头衔</strong><small>AI 提示词 <span>·</span> 04:00</small></span>
+    </button>
+  </div>
+  <dialog class="watch-room" aria-labelledby="now-playing">
+    <div class="watch-frame">
+      <header><h3 id="now-playing"></h3><button type="button" data-close-room aria-label="关闭播放器" autofocus>×</button></header>
+      <video id="film-player" controls playsinline preload="none" aria-labelledby="now-playing" aria-describedby="film-synopsis"></video>
+      <div class="watch-caption"><p id="film-synopsis"></p><a data-film-original target="_blank" rel="noopener">打开原片 ↗</a></div>
+    </div>
+  </dialog>
+</div></div></section>
 
           <section class="work-chapter contact-close" id="contact" aria-labelledby="contact-title">
             <div class="container">
               <header class="chapter-heading">
                 <div><h2 id="contact-title" class="chapter-wordmark" data-build="text"><span class="chapter-title-text">联系</span><span class="heading-english" lang="en">Contact</span></h2><div class="spectrum-rule" aria-hidden="true" data-build="panel"></div></div>
               </header>
-              <div class="contact-intro">
-                <a class="contact-invite" href="#contact-wechat" aria-label="查看鲁思远的微信联系方式">
+              <div class="contact-intro" data-reveal>
+                <canvas data-signature aria-hidden="true"></canvas><a class="contact-invite" href="#contact-wechat" aria-label="查看鲁思远的微信联系方式">
                   <span lang="en">LET’S BUILD</span>
                   <em lang="en">Together.</em>
                 </a>

@@ -118,6 +118,65 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
   let lastTick = null;
   const pointer = { x: 0, y: 0, inside: false, strength: 0, pulse: -1000 };
 
+  // Only the long page has depth. The opening and the portrait keep their own sky.
+  const longPage=field.matches('.home-field');
+  let depth=0,fall=0,shade=[],entryTrail=null,dirty=true;
+  const shadeNodes=new Set();
+  const orbits=longPage?[...field.querySelectorAll('.orbital-traces')]:[];
+  const cinema=longPage&&field.querySelector('#films');
+  if(longPage){
+    const observeInk=new IntersectionObserver(entries=>{
+      for(const row of entries){
+        if(row.isIntersecting)shadeNodes.add(row.target);
+        else shadeNodes.delete(row.target);
+      }
+      dirty=true;
+    },{rootMargin:'96px'});
+    const inkSelectors='.chapter-wordmark,.capability-rail,.capability-description,.capability-overview-title,.career-role,.career-note,.career-work>p,.screening,.contact-invite,.contact-details,.closing-thought,#projects h3,#projects h4,#projects p';
+    field.querySelectorAll(inkSelectors).forEach(el=>observeInk.observe(el));
+    const arrivals=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting,boundingClientRect:r} of entries){
+        if(!isIntersecting||r.top<innerHeight*.32||scrollY<innerHeight*.25||motionPreference.matches)continue;
+        if(entryTrail&&clock-entryTrail.time<1450)continue;
+        entryTrail={time:clock,heading:target};
+      }
+    },{rootMargin:'0px 0px -22% 0px',threshold:.15});
+    field.querySelectorAll('#capabilities h2,#experience h2,#films h2,#contact h2').forEach(el=>arrivals.observe(el));
+    window.addEventListener('scroll',()=>{dirty=true},{passive:true});
+    new ResizeObserver(()=>{dirty=true}).observe(field);
+  }
+  function positionSky(){
+    if(!dirty||!longPage)return;
+    dirty=false;
+    const {width,height}=size;
+    const scroll=motionPreference.matches?0:Math.max(0,scrollY);
+    depth=Math.min(1,Math.max(0,(scroll/height-.21)*2.1));
+    fall=depth*scroll;
+    shade=depth?[...shadeNodes].map(el=>el.getBoundingClientRect()):[];
+    const offsets=orbits.map(el=>el.parentNode.getBoundingClientRect().top);
+    const grid=cinema?.getBoundingClientRect().top;
+    if(entryTrail){
+      const h=entryTrail.heading.getBoundingClientRect();
+      entryTrail.y=(h.top+h.height*.45)/height;
+      entryTrail.x=Math.max(.54,Math.min(.82,(h.right+width*.14)/width));
+    }
+    const offset=y=>Math.max(-1,Math.min(1,.43-y/height))*depth;
+    for(const [i,el] of orbits.entries()){
+      const t=offset(offsets[i]);
+      el.style.translate=(t*(i?18:-18)).toFixed(1)+'px '+(t*44).toFixed(1)+'px';
+    }
+    if(cinema)cinema.style.setProperty('--grid-shift',(offset(grid)*50).toFixed(1)+'px');
+  }
+  function openSpace(x,y){
+    let nearest=43;
+    for(const r of shade){
+      const d=Math.max(0,r.left-x,x-r.right,r.top-y,y-r.bottom);
+      if(d<nearest)nearest=d;
+      if(!nearest)break;
+    }
+    return 1-depth*.87*(1-nearest/43);
+  }
+
   function locate(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.x = event.clientX - rect.left;
@@ -197,7 +256,7 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
   function skyGlow(elapsed) {
     const { width, height } = size;
     const x = width * (.5 + .32 * Math.sin(elapsed * .37));
-    const y = height * (.55 + .28 * Math.cos(elapsed * .44));
+    const y = height * (.55 + .28 * Math.cos(elapsed * .44) - .095*depth*Math.sin(fall/height*1.8));
     const radius = Math.max(width * .54, height * .64);
     const glow = context.createRadialGradient(x, y, 0, x, y, radius);
     glow.addColorStop(0, 'rgba(92,115,221,.25)');
@@ -231,14 +290,17 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
     const count = width < 580 ? 108 : stars.length;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width, height);
+    positionSky();
     if (continuousSky) skyGlow(elapsed);
+    const free=depth?openSpace(pointer.x,pointer.y):1;
+    const pointerLight=pointer.strength*free;
     const range = Math.min(155, width * .24);
     const pulse = (time - pointer.pulse) / 780;
     const near = [];
-    if (pointer.strength > .025) {
+    if (pointerLight > .025) {
       const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, range);
-      glow.addColorStop(0, 'rgba(155,215,255,' + .17 * pointer.strength + ')');
-      glow.addColorStop(.54, 'rgba(134,133,255,' + .085 * pointer.strength + ')');
+      glow.addColorStop(0, 'rgba(155,215,255,' + .17 * pointerLight + ')');
+      glow.addColorStop(.54, 'rgba(134,133,255,' + .085 * pointerLight + ')');
       glow.addColorStop(1, 'transparent');
       context.fillStyle = glow;
       context.fillRect(pointer.x - range, pointer.y - range, range * 2, range * 2);
@@ -246,14 +308,16 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
 
     for (let index = 0; index < count; index++) {
       const star = stars[index];
-      const x = (star.x * width + time * .008 * star.depth) % width;
-      const y = (star.y * height + time * .004 * star.depth) % height;
-      if (pointer.strength > .025) {
+      const drift=depth*star.depth*star.depth;
+      const x = (star.x*width + time*.008*star.depth + drift*11*Math.sin(fall/height)) % width;
+      const y = ((star.y*height + time*.004*star.depth - fall*(.025+.19*drift))%height+height)%height;
+      const air=depth?openSpace(x,y):1;
+      if (pointerLight>.09&&air>.55) {
         const distance = Math.hypot(x - pointer.x, y - pointer.y);
         if (distance < range) near.push({ x, y, distance });
       }
       const aura = .5 + .5 * Math.sin(elapsed * (1.3 + star.depth) + star.phase);
-      const alpha = .17 + .45 * aura + (continuousSky ? .075 : 0);
+      const alpha = (.17 + .45 * aura + (continuousSky ? .075 : 0))*air;
       context.fillStyle = 'rgba(' + star.color + ',' + alpha + ')';
       context.beginPath();
       context.arc(x, y, star.radius * (.72 + aura * .28), 0, Math.PI * 2);
@@ -272,11 +336,11 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
       }
     }
     near.sort((a, b) => a.distance - b.distance);
-    const linked = near.slice(0, 6);
+    const linked = near.slice(0, depth>.35?4:6);
     linked.forEach((star, index) => {
-      const strength = (1 - star.distance / range) * pointer.strength;
+      const strength = (1 - star.distance / range) * pointerLight;
       const previous = linked[index - 1];
-      context.strokeStyle = 'rgba(176,214,255,' + (.12 + .6 * strength) * pointer.strength + ')';
+      context.strokeStyle = 'rgba(176,214,255,' + (.12 + .6 * strength) * pointerLight + ')';
       context.lineWidth = .9;
       context.beginPath();
       context.moveTo(pointer.x, pointer.y);
@@ -291,14 +355,22 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
       context.fill();
     });
     if (pulse >= 0 && pulse < 1 && !motionPreference.matches) {
-      context.strokeStyle = 'rgba(206,230,255,' + .58 * (1 - pulse) ** 2 + ')';
+      context.strokeStyle = 'rgba(206,230,255,' + .58 * free * (1 - pulse) ** 2 + ')';
       context.lineWidth = 1.3;
       context.beginPath();
       context.arc(pointer.x, pointer.y, 5 + pulse * 59, 0, Math.PI * 2);
       context.stroke();
     }
     if (time > 0) {
-      if (continuousSky) {
+      if (longPage&&depth>.48) {
+        if(entryTrail&&time-entryTrail.time<1150&&entryTrail.y!=null){
+          const x=entryTrail.x, y=entryTrail.y;
+          comet((time-entryTrail.time)/1150,.986,y-.15,x-.986,.15);
+        }else{
+          comet(((time-1000)%8900)/1280,.054,.15,-.067,.21);
+          comet(((time-5320)%8900)/1380,1.007,.62,-.064,.24);
+        }
+      }else if (continuousSky) {
         const phase = time % homeCometCycle;
         for (const [delay, duration, fromX, fromY, dx, dy] of homeCometRoutes) {
           comet((phase - delay) / duration, fromX, fromY, dx, dy);
@@ -316,7 +388,7 @@ for (const field of document.querySelectorAll('[data-ambient]')) {
     const scale = Math.min(devicePixelRatio || 1, 1.6);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    size = { width, height, scale };
+    size = { width, height, scale };dirty=true;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     draw(motionPreference.matches ? 0 : clock);

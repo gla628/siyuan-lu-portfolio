@@ -396,7 +396,10 @@ const drawConnectionCursor = (() => {
       });
     }
 
-    if (reduced.matches) showFull();
+    // Show all steps when opening the workflow directly.
+    const directView = () => kind === 'skill' && ['#skill-work', '#skill-workflow'].includes(location.hash);
+    window.addEventListener('hashchange', () => { if (directView()) showFull(); });
+    if (reduced.matches || directView()) showFull();
     else {
       setMode('waiting');
       markNodes();

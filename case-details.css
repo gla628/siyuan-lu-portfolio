@@ -1,0 +1,6 @@
+.case-page{--teal:#b6d4ff}
+.case-page .demo-shell{background:#0c1529}
+.case-page .demo-output{background:linear-gradient(110deg,#19284b,#17203e)}
+.case-page .case-demo-band{background:radial-gradient(ellipse at 25% 44%,#13254d,#060a1d)}
+.case-page .demo-output .button-primary,.case-page .case-hero .button-primary{background:#bcd5ff;color:#122346}
+@media(max-width:610px){.case-page .demo-controls,.case-page .demo-output{padding:18px}}
