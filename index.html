@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png?v=1">
     <link rel="stylesheet" href="styles.css?v=4da8cd5704">
     <link rel="stylesheet" href="home.css?v=51">
-    <link rel="stylesheet" href="research-layers.css?v=25">
+    <link rel="stylesheet" href="research-layers.css?v=prism-b2">
     <link rel="stylesheet" href="portrait.css?v=19">
     <noscript><link rel="stylesheet" href="portrait-masks.css?v=2"></noscript>
     <link rel="stylesheet" href="brand-intro.css?v=9">
@@ -72,8 +72,9 @@
     <script src="motion.js?v=e1d242b1d6" defer></script>
     <script src="sound-waveform.js?v=1" defer></script>
     <script src="sound.js?v=8" defer></script>
-    <script src="workflow.js?v=230caca645" defer></script>
-    <script src="research-layers.js?v=25" defer></script>
+    <script src="university-sky.js?v=flow-1" defer></script>
+    <script src="workflow.js?v=lesson" defer></script>
+    <script src="research-layers.js?v=prism-b2" defer></script>
     <script src="demo.js?v=5" defer></script>
     <script src="samples.js?v=e4780faf9d" defer></script>
     <script src="contact.js?v=1" defer></script>
@@ -85,6 +86,7 @@
     <script src="portrait.js?v=4" defer></script>
     <link rel="stylesheet" href="bright-azure.css?v=42e99dc750">
     <link rel="stylesheet" href="v2.css?v=3912710489">
+    <link rel="stylesheet" href="university-sky.css?v=flow-1">
     <script src="v2.js?v=d8b73971bb" defer></script>
   </head>
   <body id="top">
@@ -467,70 +469,55 @@
                 <article class="university-case" id="codex-university" aria-labelledby="university-title">
                   <header class="university-header">
                     <h4 id="university-title" data-build="text">多学科自主学习系统（多智能体协作）</h4>
-                    <p data-build="text">2026 年，我用 Supervisor 调度三间独立学科教室，串联课时规划、备课和互动授课。课堂进度回写飞书，用于下一次排课。</p>
+                    <p data-build="text">2026 年，我用 Supervisor 调度各学科的教学智能体。首次按学习目标生成课程目录，之后每次排课都从飞书读取上次进度。</p>
                   </header>
-                  <div class="process-map university-map" data-build="panel" id="workflow" data-university-map data-university-mode="ready">
-                    <canvas class="process-lines university-lines" aria-hidden="true"></canvas>
-                    <div class="university-structure" id="university-architecture">
-                      <div class="university-sequence">
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="distill" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">01</span> 自我蒸馏</strong>
-                          <small data-build="text">提取已有基础和学习目标。</small>
-                        </button>
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="needs" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">02</span> 学习需求</strong>
-                          <small data-build="text">识别知识缺口，明确要学到什么。</small>
-                        </button>
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="catalog" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">03</span> 课程目录</strong>
-                          <small data-build="text">按学习目标组织课程路径。</small>
-                        </button>
-                      </div>
-
-                      <button class="process-node university-node university-supervisor" data-build="panel" type="button" data-university-node="supervisor" aria-pressed="false">
-                        <strong data-build="text"><span lang="en">Supervisor</span> 总控</strong>
-                        <small data-build="text">协调课时规划与排课，复用各科教室。</small>
+                  <div class="orrery" id="workflow" data-university-map role="group" aria-label="首次学习按一至三步生成课程目录，总控调度学科智能体执行四至六步，课后进度写回飞书，供下次排课使用。可选择任意环节开始演示。" data-university-mode="ready">
+                    <canvas class="university-sky" aria-hidden="true"></canvas>
+                    <canvas class="university-lines" aria-hidden="true"></canvas>
+                    <div class="system-bodies" id="university-architecture">
+                      <button type="button" data-university-node="supervisor" class="primary">
+                        <strong><span lang="en">Supervisor</span> 总控</strong>
+                        <small>排课并调度智能体</small>
                       </button>
-
-                      <div class="university-classrooms" role="group" aria-label="三间并行的长期教室">
-                        <button class="process-node university-node university-room" data-build="panel" type="button" data-university-node="data" data-university-room aria-pressed="false">
-                          <span class="university-code" data-build="text">FND-03</span>
-                          <strong data-build="text">数据分析与概率统计基础</strong>
-                          <small data-build="text">独立教室 · 备课与授课</small>
+                      <div class="system-family discovery" role="group" aria-label="学习规划">
+                        <button type="button" data-university-node="learning" class="host">
+                          <strong>学习规划</strong>
                         </button>
-                        <button class="process-node university-node university-room" data-build="panel" type="button" data-university-node="systems" data-university-room aria-pressed="false">
-                          <span class="university-code" data-build="text">FND-01</span>
-                          <strong data-build="text">计算机与软件系统基础</strong>
-                          <small data-build="text">独立教室 · 备课与授课</small>
+                        <button type="button" data-university-node="distill" class="satellite">
+                          <strong><span class="ordinal">01</span>自我蒸馏</strong>
+                          <small>梳理基础与目标</small>
                         </button>
-                        <button class="process-node university-node university-room" data-build="panel" type="button" data-university-node="business" data-university-room aria-pressed="false">
-                          <span class="university-code" data-build="text">FND-04</span>
-                          <strong data-build="text">商业与经济学基础</strong>
-                          <small data-build="text">独立教室 · 备课与授课</small>
+                        <button type="button" data-university-node="needs" class="satellite">
+                          <strong><span class="ordinal">02</span>学习需求</strong>
+                          <small>找出知识缺口</small>
                         </button>
-                      </div>
-
-                      <div class="university-lesson" aria-label="计算机与软件系统基础的课堂流程">
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="plan" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">04</span> 课时规划</strong>
-                          <small data-build="text">拆成单课，确定课时顺序与先修关系。</small>
-                        </button>
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="prepare" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">05</span> 备课</strong>
-                          <small data-build="text">为当前课时准备课件和练习。</small>
-                        </button>
-                        <button class="process-node university-node" data-build="panel" type="button" data-university-node="teach" aria-pressed="false">
-                          <strong data-build="text"><span class="university-code">06</span> 互动授课</strong>
-                          <small data-build="text">按课堂反馈推进，记录续课点。</small>
+                        <button type="button" data-university-node="catalog" class="satellite">
+                          <strong><span class="ordinal">03</span>课程目录</strong>
+                          <small>编排学习路径</small>
                         </button>
                       </div>
-
-                      <button class="process-node university-node university-feishu" data-build="panel" type="button" data-university-node="feishu" aria-pressed="false">
-                        <strong data-build="text">飞书进度</strong>
-                        <small data-build="text">回写课堂进度，供总控接续排课。</small>
+                      <div class="system-family classroom" role="group" aria-label="学科教学">
+                        <button type="button" data-university-node="teaching" class="host">
+                          <strong>学科智能体</strong>
+                        </button>
+                        <button type="button" data-university-node="plan" class="satellite">
+                          <strong><span class="ordinal">04</span>课时规划</strong>
+                          <small>按先修关系排课</small>
+                        </button>
+                        <button type="button" data-university-node="prepare" class="satellite">
+                          <strong><span class="ordinal">05</span>备课</strong>
+                          <small>制作课件和练习</small>
+                        </button>
+                        <button type="button" data-university-node="teach" class="satellite">
+                          <strong><span class="ordinal">06</span>互动授课</strong>
+                          <small>按反馈调整讲解</small>
+                        </button>
+                      </div>
+                      <button type="button" data-university-node="feishu" class="record">
+                        <strong>进度回写飞书</strong>
+                        <small>供总控下次排课</small>
                       </button>
                     </div>
-                    <span class="university-return" data-build="text" aria-hidden="true">回传总控</span>
                   </div>
                 </article>
 
@@ -538,9 +525,9 @@
                   <div class="research-heading"><h4 id="research-title" data-build="text">投研 Agent 协作系统</h4></div>
                   <p data-build="text">2025-2026 年，我设计了 13 个环节的多智能体流程，串联事件筛选、赛道排序、个股映射、盘前风险研判和后续跟踪，输出盘前观察重点、交易参与条件和跟踪结果。</p>
                   <figure class="research-map" aria-label="线索工程主链及天予、潮汐在 3-1 交易决策的联动">
-                    <div class="process-map research-diagram" data-build="panel" data-research-diagram>
+                    <div class="process-map research-diagram" data-research-diagram>
                       <canvas class="research-system-arrows" aria-hidden="true"></canvas>
-                      <div class="research-diagram-toolbar" data-build="panel" hidden>
+                      <div class="research-diagram-toolbar" hidden>
                         <div class="research-layer-selectors" role="group" aria-label="聚焦投研系统">
                           <button type="button" data-research-select="lead" aria-controls="research-sheet-lead" data-research-theme="lead" aria-label="线索工程" aria-pressed="false">线索工程</button>
                           <button type="button" data-research-select="market" aria-controls="research-sheet-market" data-research-theme="market" aria-label="天予系统" aria-pressed="false">天予系统</button>
@@ -551,57 +538,60 @@
                       <div class="research-diagram-stage">
                         <canvas class="research-diagram-links" aria-hidden="true"></canvas>
                         <div class="research-deck">
+                          <div class="research-plate" data-research-theme="tide" aria-hidden="true"></div>
+                          <div class="research-plate" data-research-theme="market" aria-hidden="true"></div>
+                          <div class="research-plate" data-research-theme="lead" aria-hidden="true"></div>
                           <section class="research-sheet" id="research-sheet-lead" data-research-layer="lead" aria-label="线索工程">
                             <span class="research-sheet-anchor" aria-hidden="true"></span>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="extract" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="extract" data-reached aria-pressed="false">
                               <strong><b class="research-code">1-1</b> 信息摘取</strong>
                               <small>扫描材料，形成初始事件池。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="refine" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="refine" data-reached aria-pressed="false">
                               <strong><b class="research-code">1-2</b> 线索提炼</strong>
                               <small>归并重复事件，分流线索和噪声。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="score" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="score" data-reached aria-pressed="false">
                               <strong><b class="research-code">1-3</b> 正式事件评分</strong>
                               <small>多维评估事件，确定进入映射的优先级。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="value-map" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="value-map" data-reached aria-pressed="false">
                               <strong><b class="research-code">2-1</b> 价值地图</strong>
                               <small>梳理受益机制、候选赛道与失效条件。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="sector-rank" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="sector-rank" data-reached aria-pressed="false">
                               <strong><b class="research-code">2-2</b> 赛道排序</strong>
                               <small>确定优先赛道与进入个股分析的范围。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="stock-map" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="stock-map" data-reached aria-pressed="false">
                               <strong><b class="research-code">2-3</b> 个股映射与排序</strong>
                               <small>逐家公司核验证据，形成候选池。</small>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="valuation" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="valuation" data-reached aria-pressed="false">
                               <strong><b class="research-code">2-4</b> 终局修正</strong>
                               <small>结合事件落地和个股承接情况，修正交易价值分与排序。</small>
                             </button>
-                            <button class="process-node research-decision" data-build="panel" type="button" data-research-node="decision" data-reached aria-pressed="false">
+                            <button class="process-node research-decision" type="button" data-research-node="decision" data-reached aria-pressed="false">
                               <strong><b class="research-code">3-1</b> 交易决策</strong>
                               <small>综合交易价值、市场级风险约束与个股动态，形成盘前观察和参与条件，记录执行事实与未执行原因。</small>
                             </button>
                           </section>
                           <section class="research-sheet" id="research-sheet-market" data-research-layer="market" aria-label="天予系统">
                             <span class="research-sheet-anchor" aria-hidden="true"></span>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="market-a" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="market-a" data-reached aria-pressed="false">
                               <strong><b class="research-code">3-0A</b> 盘面量化</strong>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="market-b" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="market-b" data-reached aria-pressed="false">
                               <strong><b class="research-code">3-0B</b> 事件压力</strong>
                             </button>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="market-c" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="market-c" data-reached aria-pressed="false">
                               <strong><b class="research-code">3-0C</b> 综合盘前判断</strong>
                               <small>给出主情景、风险情景和盘中验证条件。</small>
                             </button>
                           </section>
                           <section class="research-sheet" id="research-sheet-tide" data-research-layer="tide" aria-label="潮汐系统">
                             <span class="research-sheet-anchor" aria-hidden="true"></span>
-                            <button class="process-node" data-build="panel" type="button" data-research-node="tide" data-reached aria-pressed="false">
+                            <button class="process-node" type="button" data-research-node="tide" data-reached aria-pressed="false">
                               <strong><b class="research-code">3-T</b> 事件与个股跟踪</strong>
                               <small>更新日度状态和节点生命周期，向 3-1 提供潮汐分、排雷状态和交易逻辑变化。</small>
                             </button>

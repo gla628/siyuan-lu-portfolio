@@ -20,24 +20,9 @@ const drawConnectionCursor = (() => {
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const colors = {
-    shared: '#90c7ff', systems: '#85e5f5', data: '#8fe9cd', business: '#d4aaff', feedback: '#c9a7ff',
+    shared: '#90c7ff',
     'structure-call': '#85e5f5', 'draft-call': '#c9a7ff'
   };
-  const universitySchedule = [
-    ['distill', 'needs', 310, 645, 'shared'],
-    ['needs', 'catalog', 865, 1205, 'shared'],
-    ['catalog', 'supervisor', 1370, 1700, 'shared'],
-    ['supervisor', 'systems', 1840, 2155, 'systems'],
-    ['supervisor', 'data', 1840, 2155, 'data'],
-    ['supervisor', 'business', 1840, 2155, 'business'],
-    ['systems', 'plan', 2300, 2610, 'systems'],
-    ['plan', 'prepare', 2750, 3100, 'systems'],
-    ['prepare', 'teach', 3310, 3675, 'systems'],
-    ['teach', 'feishu', 3910, 4270, 'systems'],
-    ['data', 'feishu', 3880, 4270, 'data'],
-    ['business', 'feishu', 3880, 4270, 'business'],
-    ['feishu', 'supervisor', 4500, 5200, 'feedback']
-  ];
   const skillSchedule = [
     ['root', 'topic', 270, 760, 'shared'],
     ['topic', 'structure', 860, 1360, 'shared'],
@@ -77,29 +62,6 @@ const drawConnectionCursor = (() => {
     return down(bottom(a), top(b));
   }
 
-  function universityPath(from, to, boxes, width) {
-    const a = boxes[from];
-    const b = boxes[to];
-    const lowerRail = width - 10;
-    if (from === 'feishu') {
-      const start = side(a, true, 3);
-      const end = side(b, true);
-      return [start, point(lowerRail, start.y), point(lowerRail, end.y), end];
-    }
-    if (to === 'feishu' && (from === 'data' || from === 'business')) {
-      const right = from === 'business';
-      const rail = right ? width - 24 : 13;
-      const start = side(a, right);
-      const end = side(b, right, -11);
-      return [start, point(rail, start.y), point(rail, end.y), end];
-    }
-    if (from === 'supervisor') {
-      const port = (b.x - boxes.systems.x) / Math.max(1, boxes.business.x - boxes.data.x) * Math.min(48, a.width * .23);
-      return down(bottom(a, port), top(b));
-    }
-    return sequencePath(from, to, boxes);
-  }
-
   function skillPath(from, to, boxes, width) {
     const a = boxes[from];
     const b = boxes[to];
@@ -116,7 +78,7 @@ const drawConnectionCursor = (() => {
     return sequencePath(from, to, boxes);
   }
 
-  function mount(map, { kind, starts, schedule, layoutPath, branches = new Set() }) {
+  function mount(map, { kind, starts, schedule, layoutPath }) {
     if (!map) return;
     const canvas = map.querySelector('canvas');
     const ink = canvas.getContext('2d');
@@ -139,9 +101,7 @@ const drawConnectionCursor = (() => {
     const arrives = Object.fromEntries(starts.map(id => [id, 0]));
     for (const [, to, , end] of schedule) if (!(to in arrives)) arrives[to] = end;
     const milestones = Object.values(arrives).concat(calls.map(call => call.at));
-    const branchTimes = kind === 'skill'
-      ? calls.map(call => call.at)
-      : schedule.filter(([from, , , , branch]) => from === 'supervisor' || branch === 'feedback').map(edge => edge[3]);
+    const branchTimes = calls.map(call => call.at);
     let mode = 'ready';
     let elapsed = 0;
     let glow = 0;
@@ -158,8 +118,8 @@ const drawConnectionCursor = (() => {
     let pulseAt = -1;
     let currentArrival = -1;
 
-    function follows(from, to, branch) {
-      return active === from || active === to || (branches.has(active) && (branch === active || branch === 'feedback'));
+    function follows(from, to) {
+      return active === from || active === to;
     }
 
     function highlight() {
@@ -168,8 +128,8 @@ const drawConnectionCursor = (() => {
       active = next;
       pulseAt = glow;
       const linked = new Set();
-      for (const [from, to, , , branch] of schedule) {
-        if (!follows(from, to, branch)) continue;
+      for (const [from, to] of schedule) {
+        if (!follows(from, to)) continue;
         linked.add(from);
         linked.add(to);
       }
@@ -245,11 +205,11 @@ const drawConnectionCursor = (() => {
       for (const [i, route] of routes.entries()) {
         const amount = progress(elapsed, route.start, route.end);
         if (!amount) continue;
-        const strong = follows(route.from, route.to, route.branch);
+        const strong = follows(route.from, route.to);
         const strength = strong ? 1 : active ? .26 : .75;
         const color = colors[route.branch];
         ink.strokeStyle = color;
-        ink.setLineDash(route.branch === 'feedback' ? [6, 6] : []);
+        ink.setLineDash([]);
         const tip = trace(route, amount, true);
         ink.lineWidth = strong ? 8 : 5;
         ink.globalAlpha = strength * (strong ? .22 : .14);
@@ -429,14 +389,6 @@ const drawConnectionCursor = (() => {
     sync();
   }
 
-  const university = document.querySelector('[data-university-map]');
-  mount(university, {
-    kind: 'university',
-    starts: ['distill'],
-    schedule: universitySchedule,
-    layoutPath: universityPath,
-    branches: new Set([...university?.querySelectorAll('[data-university-room]') ?? []].map(node => node.dataset.universityNode))
-  });
   mount(document.querySelector('[data-skill-map]'), {
     kind: 'skill',
     starts: ['root'],

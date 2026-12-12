@@ -4,7 +4,7 @@
   const diagram = document.querySelector('[data-research-diagram]');
   if (!diagram) return;
 
-  const root = document.documentElement;
+  const heading = document.querySelector('#research-title');
   const header = document.querySelector('.home-header');
   const intro = document.querySelector('[data-brand-intro]');
   const stage = diagram.querySelector('.research-diagram-stage');
@@ -28,19 +28,19 @@
     element.dataset.researchNode, { element, ports: new Map() }
   ]));
   const edges = [
-    ['extract', 'refine', 'lead'],
-    ['refine', 'score', 'lead'],
-    ['score', 'value-map', 'lead'],
-    ['value-map', 'sector-rank', 'lead'],
-    ['sector-rank', 'stock-map', 'lead'],
-    ['stock-map', 'valuation', 'lead'],
-    ['valuation', 'decision', 'lead'],
-    ['market-a', 'market-c', 'market'],
-    ['market-b', 'market-c', 'market'],
-    ['market-c', 'decision', 'market'],
-    ['tide', 'decision', 'tide']
+    // Each input arrives once on its own, then all three arrive together.
+    ['extract', 'refine', 'lead', 2010, 2400],
+    ['refine', 'score', 'lead', 2440, 2820],
+    ['score', 'value-map', 'lead', 2860, 3210],
+    ['value-map', 'sector-rank', 'lead', 3250, 3630],
+    ['sector-rank', 'stock-map', 'lead', 3670, 4050],
+    ['stock-map', 'valuation', 'lead', 4090, 4690],
+    ['valuation', 'decision', 'lead', 4730, 5190],
+    ['market-a', 'market-c', 'market', 5510, 6260],
+    ['market-b', 'market-c', 'market', 5510, 6260],
+    ['market-c', 'decision', 'market', 6410, 7210],
+    ['tide', 'decision', 'tide', 7860, 8630]
   ];
-  const drawnAt = new Map();
   const positions = {
     top: [50, 0], bottom: [50, 100], left: [0, 50], right: [100, 50],
     topLeft: [25, 0], topRight: [75, 0]
@@ -49,16 +49,16 @@
   const marketInputs = { 'market-a': 'topLeft', 'market-b': 'topRight' };
   const decisionInputs = { 'market-c': 'left', tide: 'right' };
   const mobileRails = { valuation: 'left', 'market-c': 'right' };
-  const splitStart = 750;
-  const splitEnd = 1650;
-  const reviewStart = 2250;
-  const reviewEnd = 9900;
-  const duration = 10800;
+  const splitStart = 680;
+  const splitEnd = 1720;
+  const reviewStart = 1950;
+  const reviewEnd = 9020;
+  const duration = 11140;
   const autoplayThreshold = .32;
   const chapters = [
     { end: reviewStart, layer: null },
-    { end: 5050, layer: 'lead' },
-    { end: 7400, layer: 'market' },
+    { end: 5350, layer: 'lead' },
+    { end: 7510, layer: 'market' },
     { end: reviewEnd, layer: 'tide' }
   ];
   const playbackLabels = { ready: '播放', playing: '暂停', paused: '继续', complete: '重播', manual: '重播' };
@@ -132,7 +132,7 @@
     leaderInk.setTransform(dpr, 0, 0, dpr, 0, 0);
     leaderInk.clearRect(0, 0, bounds.width, bounds.height);
     leaderInk.lineJoin = 'round';
-    leaderInk.lineCap = 'butt';
+    leaderInk.lineCap = 'round';
 
     const callouts = leaders.map(({button, anchor}) => ({
       id: button.dataset.researchSelect,
@@ -152,9 +152,9 @@
       const focused = focus === id;
       const square = focused ? 5.5 : 4.5;
 
-      leaderInk.strokeStyle = focused ? colors[id] : '#c3c8db';
-      leaderInk.globalAlpha = focused ? 1 : .76;
-      leaderInk.lineWidth = focused ? 1.4 : .85;
+      leaderInk.strokeStyle = colors[id];
+      leaderInk.globalAlpha = focused ? 1 : .78;
+      leaderInk.lineWidth = focused ? 1.48 : 1.04;
       leaderInk.beginPath();
       leaderInk.moveTo(startX, baseline);
       leaderInk.lineTo(shoulder, baseline);
@@ -169,7 +169,7 @@
     leaderInk.globalAlpha = 1;
   }
 
-  function draw(bounds, now) {
+  function draw(bounds) {
     if (!ink || !bounds.width || !bounds.height) return;
     const scale = Math.min(devicePixelRatio || 1, 2);
     const width = Math.round(bounds.width * scale);
@@ -181,23 +181,19 @@
     ink.lineCap = 'round';
     ink.lineJoin = 'round';
     const active = hovered ?? selected;
-    const assembling = root.hasAttribute('data-assembly');
-    let drawing = false;
-
-    for (const edge of edges) {
-      const [from, to, color] = edge;
+    const animating = !reduced.matches && (playback === 'playing' || playback === 'paused');
+    const merging = animating && elapsed >= 9320;
+    const lit = new Set();
+    for (const [from, to, color, begin, finish] of edges) {
+      const startAt = merging && to === 'decision' ? 9420 : begin;
+      const endAt = merging && to === 'decision' ? 10400 : finish;
+      const flowing = animating && elapsed >= startAt && elapsed < endAt;
+      if (flowing) lit.add(from);
+      if (animating && elapsed >= endAt && elapsed < endAt + (merging ? 660 : 160)) lit.add(to);
       const a = nodes[from];
       const b = nodes[to];
       if (!a.element.getClientRects().length || !b.element.getClientRects().length) continue;
-      let amount = 1;
-      if (assembling) {
-        if ([a, b].some(node => node.element.dataset.buildStage !== 'done')) continue;
-        if (!drawnAt.has(edge)) drawnAt.set(edge, now);
-        const began = drawnAt.get(edge);
-        amount = easing(now, began, began + 315);
-      }
-
-      const railSide = to === 'decision' && narrow.matches && !focus ? mobileRails[from] : null;
+      const railSide = to === 'decision' && narrow.matches ? mobileRails[from] : null;
       let startPort = 'bottom';
       let endPort = to === 'market-c' ? marketInputs[from] : 'top';
       if (railSide) {
@@ -211,33 +207,46 @@
       }
       const start = port(a, startPort, bounds);
       const end = port(b, endPort, bounds);
-      const relevant = active ? [from, to].includes(active) : !focus || color === focus;
+      const relevant = flowing || (active ? [from, to].includes(active)
+        : merging ? to === 'decision' : !focus || color === focus);
       ink.strokeStyle = colors[color];
-      ink.globalAlpha = relevant ? .94 : .3;
-      ink.lineWidth = relevant && (active || focus) ? 2.05 : 1.35;
+      ink.globalAlpha = relevant ? .97 : .42;
+      ink.lineWidth = flowing ? 2.08 : relevant && (active || focus || merging) ? 1.84 : 1.35;
       ink.beginPath();
       ink.moveTo(start.x, start.y);
 
-      let last, tip;
+      let last, trace;
       if (railSide) {
         const rail = railSide === 'right' ? bounds.width - 3 : 3;
-        tip = traceRail(start, end, rail, amount);
+        trace = t => traceRail(start, end, rail, t);
         last = { x: rail, y: end.y };
       } else if (oppositeSide[startPort]) {
         const bend = (end.x - start.x) * .57;
         last = { x: end.x - bend, y: end.y };
-        tip = traceCurve(start, { x: start.x + bend, y: start.y }, last, end, amount);
+        trace = t => traceCurve(start, { x: start.x + bend, y: start.y }, last, end, t);
       } else {
         const bend = (end.y - start.y) * .53;
         last = { x: end.x, y: end.y - bend };
-        tip = traceCurve(start, { x: start.x, y: start.y + bend }, last, end, amount);
+        trace = t => traceCurve(start, { x: start.x, y: start.y + bend }, last, end, t);
       }
+      trace(1);
       ink.stroke();
-
-      if (amount < 1) {
-        if (typeof drawConnectionCursor === 'function') drawConnectionCursor(ink, tip, colors[color]);
-        drawing = true;
-        continue;
+      if (flowing) {
+        ink.save();
+        const t = easing(elapsed, startAt, endAt);
+        ink.beginPath();
+        ink.moveTo(start.x, start.y);
+        const tip = trace(t);
+        ink.strokeStyle = colors[color];
+        ink.shadowColor = colors[color];
+        ink.shadowBlur = 9 * scale;
+        ink.lineWidth = 2.7;
+        ink.stroke();
+        ink.beginPath();
+        ink.arc(tip.x, tip.y, narrow.matches ? 2.6 : 3.1, 0, Math.PI * 2);
+        ink.fillStyle = '#ffffff';
+        ink.fill();
+        ink.restore();
       }
       const angle = Math.atan2(end.y - last.y, end.x - last.x);
       ink.save();
@@ -251,7 +260,9 @@
       ink.restore();
     }
     ink.globalAlpha = 1;
-    return drawing;
+    for (const [id, { element }] of Object.entries(nodes)) {
+      element.toggleAttribute('data-routed', lit.has(id));
+    }
   }
 
   function setFocus(layer) {
@@ -297,7 +308,9 @@
     playback = next;
     lastTick = null;
     diagram.dataset.playbackState = next;
+    repaint = true;
     playbackToggle.textContent = playbackLabels[next];
+    playbackToggle.title = playbackLabels[next];
     if (next !== 'playing' && next !== 'paused') stage.style.removeProperty('--play-stage-height');
   }
 
@@ -315,11 +328,9 @@
     } else {
       lastTick = null;
     }
-    if (repaint) {
-      repaint = false;
-      drawSystemArrows();
-      if (draw(canvas.getBoundingClientRect(), now) && visibleRatio > 0 && !document.hidden) update(true);
-    }
+    if (repaint) drawSystemArrows();
+    if (repaint || canAdvance()) draw(canvas.getBoundingClientRect());
+    repaint = false;
     if (canAdvance()) update();
   }
 
@@ -329,6 +340,9 @@
   }
 
   function refreshLayout() {
+    const titleBox = heading.getBoundingClientRect();
+    const top = titleBox.top - diagram.getBoundingClientRect().top + (titleBox.height - playbackToggle.offsetHeight) / 2;
+    diagram.style.setProperty('--control-y', top + 'px');
     if (playback === 'playing' || playback === 'paused') {
       present(elapsed);
       if (!narrow.matches) stage.style.removeProperty('--play-stage-height');
@@ -364,17 +378,6 @@
 
   function startIfVisible() {
     if (playback !== 'ready' || visibleRatio < autoplayThreshold || intro?.open || reduced.matches || document.hidden) return;
-    if (root.hasAttribute('data-assembly')) {
-      if (diagram.dataset.buildStage !== 'done') return;
-      const top = header?.getBoundingClientRect().bottom ?? 0;
-      const pending = Object.values(nodes).some(({element}) => {
-        if (element.dataset.buildStage === 'done') return false;
-        const rect = element.getBoundingClientRect();
-        const visible = Math.min(innerHeight, rect.bottom) - Math.max(top, rect.top);
-        return rect.height > 0 && visible >= Math.min(36, rect.height * .55);
-      });
-      if (pending) return;
-    }
     start();
   }
 
@@ -422,18 +425,12 @@
   setPlayback('ready');
   setPose(0, 0);
   toolbar.hidden = false;
-  new IntersectionObserver(([entry]) => {
-    visibleRatio = entry.intersectionRatio;
+  new IntersectionObserver(entries => {
+    visibleRatio = entries.at(-1).intersectionRatio;
     if (!visibleRatio) lastTick = null;
     startIfVisible();
     update();
   }, { rootMargin: `-${header?.offsetHeight ?? 0}px 0px 0px`, threshold: [0, .05, autoplayThreshold] }).observe(diagram);
-  const assembly = new MutationObserver(() => {
-    startIfVisible();
-    update(true);
-  });
-  assembly.observe(diagram, { attributes: true, subtree: true, attributeFilter: ['data-build-stage'] });
-  assembly.observe(root, { attributes: true, attributeFilter: ['data-assembly'] });
   document.addEventListener('portfolio-entered', startIfVisible, { once: true });
   document.addEventListener('visibilitychange', () => {
     lastTick = null;
@@ -446,7 +443,7 @@
     refreshLayout();
   });
   const resize = new ResizeObserver(refreshLayout);
-  [diagram, deck, toolbar].forEach(element => resize.observe(element));
+  [diagram, deck, heading, diagram.closest('.research-case')].forEach(element => resize.observe(element));
   document.fonts.ready.then(refreshLayout);
   refreshLayout();
 })();
